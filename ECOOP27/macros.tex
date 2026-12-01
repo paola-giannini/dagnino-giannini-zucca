@@ -148,25 +148,27 @@
 %class table
 \newcommand{\ftypes}[1]{\aux{ftypes}(#1)}
 \newcommand{\fnames}[1]{\aux{fnames}(#1)}
+\newcommand{\fields}[1]{\aux{fields}(#1)}
 \newcommand{\fgrades}[1]{\aux{fgrades}(#1)}
 \newcommand{\mbody}[2]{\aux{mbody}(#1,#2)}
 \newcommand{\mtype}[2]{\aux{mtype}(#1,#2)}
-\newcommand{\mgrade}[2]{\aux{mgrade}(#1,#2)}
-\newcommand{\mType}[2]{#1\rightarrow#2}
-\newcommand{\mGrade}[3]{\{#1\}\_:#2\{#3\}}
+\newcommand{\mown}[2]{\aux{mown}(#1,#2)}
+\newcommand{\mType}[4]{#1;#2 \vdash #3;#4}
+\newcommand{\MType}[2]{#1\Rightarrow #2}
+\newcommand{\mOwn}[3]{\{#1\}\_:#2\{#3\}}
 \newcommand{\subt}{\leq}
 %\newcommand{\Field}[2]{#1\ #2\terminale{;}}
 \newcommand{\FieldType}[2]{#1:#2}
 \newcommand{\FieldUGrade}[2]{#1:#2}
-%\newcommand{\UField}[3]{\Graded{#1}{#2}\ #3\terminale{;}}
+\newcommand{\UField}[3]{\Graded{#1}{#2}\ #3\terminale{;}}
 
 % contexts 
 \newcommand{\ctxsum}{\rsum}
 \newcommand{\ctxmul}{\rmul}
 \newcommand{\ctxord}{\preceq}
-\newcommand{\CtxElem}[2]{#1 :#2}
-\newcommand{\UCtxElem}[3]{\CtxElem{#1}{\UGrDec{#2}{#3}}}
+\newcommand{\CtxElem}[2]{#1:#2}
 \newcommand{\VarType}[2]{#1:#2}
+\newcommand{\VarGrade}[2]{#1:#2}
 \newcommand{\Field}[2]{#1 :#2}
 
 %\newcommand{\Graded}[4]{{#1}^{#2\diamond#3\{#4\}}}
@@ -174,8 +176,10 @@
 %\newcommand{\GradedVal}[3]{{#1}^{#3_{#2}}_{#2}}
 
 %type system
-\newcommand{\TypingExp}[5]{#1\vdash\{#2\}\,#3:#4\{ #5\}}
-\newcommand{\HasType}[4]{#1\vdash #2:\UGraded{#3}{#4}}
+\newcommand{\TypingVExp}[4]{#1\vdash #3:#2\Rightarrow #4} 
+\newcommand{\TypingExp}[5]{#1\vdash #3:#2\Rightarrow #4;#5} 
+%\newcommand{\Typing}[5]{#1;#2;#3\vdash #4:#5}
+%\newcommand{\HasGradedType}[5]{#1;#2 \vdash #3:\Graded{#4}{#5}}
 
 %SECONDA PARTE ASSUMPTIONS
 \newcommand{\FieldUpdate}[3]{#1\terminale{.}#2 \terminale{=}\, #3}

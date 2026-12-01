@@ -27,7 +27,7 @@ The meaning of field assumption grades is analogous.\EZComm{da espandere e migli
 
 \subsection{Resource-aware semantics}
 
-Results are extended as follows.
+Since we have added two constructs (field update and deallocation) which do not return a value,  results are extended as shown in \cref{fig:ext-res}.
 \begin{figure}
 \begin{grammatica}
 %\produzione{\conf}{\Conf{\e}{\env}{\mem}\mid\Conf{\s}{\env}{\mem}}{configuration}
@@ -37,15 +37,16 @@ Results are extended as follows.
 \caption{Extended results}
 \label{fig:ext-res}
 \end{figure}
-
+The new constructs are handled by the rules in \cref{fig:ext-semantics}.
 
 \begin{figure}
 \begin{small}
 \begin{math}
 \begin{array}{l}
 \NamedRule{field-update}{ }
-{\Red{\FieldUpdate{\x}{\f}{\y}}{\env,\EnvElem{\y}{\rgr}{\loc'}}{\mem,\MemElem{\loc}{\obj}}{\bullet}{\bullet}{\env,\EnvElem{\y}{\rgr'}{\loc'}}{\MemElem{\loc}{\Subst{\obj}{\Pair{\iota'}{\sgr}}{\f}}}}
+{\Red{\FieldUpdate{\x}{\f_k}{\y}}{\env,\EnvElem{\y}{\rgr}{\loc'}}{\mem,\MemElem{\loc}{\obj}}{\bullet}{\bullet}{\env,\EnvElem{\y}{\rgr'}{\loc'}}{\MemElem{\loc}{\Subst{\obj}{\Pair{\iota'}{\sgr}}{k}}}}
 {\EnvElem{\x}{\_}{\loc}\in\env\\
+  \fnames{\C}=\f_1\ldots\f_n\Space    k\in 1..n\\ 
 \rgr'\rsum\sgr\rord\rgr}
 \\[3ex]
 \NamedRule{free}{}
@@ -63,6 +64,12 @@ Results are extended as follows.
 \caption{Extended resource-aware semantics}
 \label{fig:ext-semantics}
 \end{figure}
+
+In rules \refToRule{field-update} and \refToRule{free} the receiver should denote a reference in the current memory. If the reference is \emph{dangling}, that is, undefined in the current memory, then reduction is stuck. 
+
+Rule \refToRule{field-aupdates} checks that the the object state has as many fields as those of the object's class, including one with the specified name (second side condition). 
+The resource contained in the field is returned. Some amount (ownership) $\sgr$ of such resource is consumed, and eduction is stuck if the current amount is not enough (fourth side condition). The result is produced with a reduction grade being (overapproximated by) the product of the object's grade with the consumed amount (last side condition). \EZComm{giusto?}
+
 
 
 \subsection{Type system}
@@ -88,41 +95,41 @@ The extended typing rules are given in \cref{fig:ext-typing-exp}. They use the f
 \begin{math}
 \begin{array}{l}
 
-\NamedRule{t-var}{}
-{ \TypingExp{\Gamma}{\AUCtxElem{\x}{\Rgr}{\rgr}{\varphi}{\tau}}
-{\x}
-{\Graded{\tau}{\GrDec{\Sgr}{\sgr}{\varphi}}}
-{\Gamma,\AUCtxElem{\x}{\Rgr'}{\rgr'}{\varphi}{\tau}}
-}
-{\Pair{\Rgr'}{\rgr'}\rsum\Pair{\Sgr}{\sgr}\rord\Pair{\Rgr}{\rgr}}
-\\[4ex]
-\NamedRule{t-field-access}{\HasType{\Gamma}{\x}{\C}}
-{
-\TypingExp{\Gamma}
-{\gamma,\AUCtxElem{\x}{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}}}
-{\FieldAccess{\x}{\f_i}}
-{\Graded{\tau_i}{\GrDec{\rgr\rmul\Sgr\rsum\Rgr\rmul(\rgr_i\rsum\Rgr_i)}{\rgr\rmul\sgr}{\varphi_i}}}
-{\gamma,\AUCtxElem{\x}{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr'_i}{\rgr'_i}}}}
-{
-\ftypes{\C}=\FieldType{\f_1}{\tau_1},\ldots, \FieldType{\f_n}{\tau_n}\ i\in 1..n\\
-\Pair{\Rgr'_i}{\rgr'_i}\rsum\Pair{\Sgr}{\sgr}\rord\Pair{\Rgr_i}{\rgr_i}\\
-\rgr'_i\rsum\Rgr_i\rord\Sgr\\
-\fgrades{\tau_i}=\varphi_i
-}
-\\[4ex]
-\NamedRule{t-field-update}{\HasType{\Gamma}{\x}{\C}\BigSpace\HasType{\Gamma}{\y}{\tau_i}}
-{\TypingExp{\Gamma}{\gamma,\AUCtxElem{\x}{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}},\AUCtxElem{\y}{\Sgr}{\sgr}{\varphi'}}
-{\FieldUpdate{\x}{\f}{\y}}{\bullet}{\gamma,\AUCtxElem{\x}{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Sgr_i}{\sgr_i}},\AUCtxElem{\y}{\Sgr'}{\sgr'}{\varphi'}}}
-{
-\ftypes{\C}=\FieldType{\f_1}{\tau_1},\ldots, \FieldType{\f_n}{\tau_n}\\
-\Pair{(\Rgr\rsum\rgr)\rmul \Sgr_i}{(\Rgr\rsum\rgr)\rmul\sgr_i}\rsum\Pair{\Sgr'}{\sgr'}\rord\Pair{\Sgr}{\sgr}\\
-}
-\\[4ex]
-\NamedRule{t-invk}{}{}{}
-\\[4ex]
-\NamedRule{t-new}{}{}{}
-\\[4ex]
-\NamedRule{t-let}{}{}{}
+%\NamedRule{t-var}{}
+%{ \TypingExp{\Gamma}{\AUCtxElem{\x}{\Rgr}{\rgr}{\varphi}{\tau}}
+%{\x}
+%{\Graded{\tau}{\GrDec{\Sgr}{\sgr}{\varphi}}}
+%{\Gamma,\AUCtxElem{\x}{\Rgr'}{\rgr'}{\varphi}{\tau}}
+%}
+%{\Pair{\Rgr'}{\rgr'}\rsum\Pair{\Sgr}{\sgr}\rord\Pair{\Rgr}{\rgr}}
+%\\[4ex]
+%\NamedRule{t-field-access}{\HasType{\Gamma}{\x}{\C}}
+%{
+%\TypingExp{\Gamma}
+%{\gamma,\AUCtxElem{\x}{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}}}
+%{\FieldAccess{\x}{\f_i}}
+%{\Graded{\tau_i}{\GrDec{\rgr\rmul\Sgr\rsum\Rgr\rmul(\rgr_i\rsum\Rgr_i)}{\rgr\rmul\sgr}{\varphi_i}}}
+%{\gamma,\AUCtxElem{\x}{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr'_i}{\rgr'_i}}}}
+%{
+%\ftypes{\C}=\FieldType{\f_1}{\tau_1},\ldots, \FieldType{\f_n}{\tau_n}\ i\in 1..n\\
+%\Pair{\Rgr'_i}{\rgr'_i}\rsum\Pair{\Sgr}{\sgr}\rord\Pair{\Rgr_i}{\rgr_i}\\
+%\rgr'_i\rsum\Rgr_i\rord\Sgr\\
+%\fgrades{\tau_i}=\varphi_i
+%}
+%\\[4ex]
+%\NamedRule{t-field-update}{\HasType{\Gamma}{\x}{\C}\BigSpace\HasType{\Gamma}{\y}{\tau_i}}
+%{\TypingExp{\Gamma}{\gamma,\AUCtxElem{\x}{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}},\AUCtxElem{\y}{\Sgr}{\sgr}{\varphi'}}
+%{\FieldUpdate{\x}{\f}{\y}}{\bullet}{\gamma,\AUCtxElem{\x}{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Sgr_i}{\sgr_i}},\AUCtxElem{\y}{\Sgr'}{\sgr'}{\varphi'}}}
+%{
+%\ftypes{\C}=\FieldType{\f_1}{\tau_1},\ldots, \FieldType{\f_n}{\tau_n}\\
+%\Pair{(\Rgr\rsum\rgr)\rmul \Sgr_i}{(\Rgr\rsum\rgr)\rmul\sgr_i}\rsum\Pair{\Sgr'}{\sgr'}\rord\Pair{\Sgr}{\sgr}\\
+%}
+%\\[4ex]
+%\NamedRule{t-invk}{}{}{}
+%\\[4ex]
+%\NamedRule{t-new}{}{}{}
+%\\[4ex]
+%\NamedRule{t-let}{}{}{}
 \end{array}
 \end{math}
 \end{small}

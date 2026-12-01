@@ -84,7 +84,7 @@ $\RedVal{\ve}{\env}{\rgr}{\val}{\env'}$. As discussed in \cite{BianchiniDGZ23oop
 { \reduce{\Conf{\FieldAccess{\x}{\f_k}}{\env}{\mem,\MemElem{\loc}{\obj}}}{\tgr}{\Conf{\val_k}{\env}{\mem,\MemElem{\loc}{\Subst{\obj}{\rgr'_k}{k}}}}}
 { \EnvElem{\x}{\rgr}{\loc}\in\env\\
 \obj=\Obj{\C}{\GradedValInd{\val}{1}{\rgr},\ldots,\GradedValInd{\val}{n}{\rgr}}\\
-  \fnames{\C}=\f_1\ldots\f_n\Space    i\in 1..n\\ 
+  \fnames{\C}=\f_1\ldots\f_n\Space    k\in 1..n\\ 
 \rgr'_k\rsum\sgr\rord\rgr_k\\
 \tgr\rord\rgr\rmul\sgr
 }
@@ -142,7 +142,7 @@ The grade $\rgr$ of the variable decreases to $\rgr'$, consuming an amount of re
 
 In the expressions which specify a receiver, that is, in rules \refToRule{field-access} and \refToRule{invk}, the receiver should denote a reference in the current memory. If the reference is \emph{dangling}, that is, undefined in the current memory, then reduction is stuck. 
 
-Rule \refToRule{field-access} checks that the the object state has as many fields as those of the object's class, including one with the specified name (second and third side condition). \EZComm{da completare}
+Rule \refToRule{field-access} checks that the the object state has as many fields as those of the object's class, including one with the specified name (second and third side condition). 
 The resource contained in the field is returned. Some amount (ownership) $\sgr$ of such resource is consumed, and eduction is stuck if the current amount is not enough (fourth side condition). The result is produced with a reduction grade being (overapproximated by) the product of the object's grade with the consumed amount (last side condition). \EZComm{giusto?}
 
 In rule \refToRule{invk}, method look-up is performed for the specified name. If a method is found, and parameters are as many as arguments, then the method body is evaluated in an environment enriched by associating the receiver to the implicit parameter $\this$, and arguments to parameters, with their grades. To avoid clashes, parameter names are replaced by fresh variables.
@@ -159,10 +159,12 @@ As customary in resource-aware semantics, in addition to standard cases, evaluat
  Grade decorations and contexts are defined in \cref{fig:ctx}.
 \begin{figure}[ht]
 \begin{grammatica} 
-\produzione{\grdec}{\UGrDec{\rgr}{\varphi}}{grade decoration}\\
-\produzione{\varphi}{\FieldUGrade{\f_1}{\rgr_1}\ldots\FieldUGrade{\f_n}{\rgr_n}}{field (usage) grades}\\
 \produzione{\Gamma}{\CtxElem{\x_1}{\tau_1}, \ldots, \CtxElem{\x_n}{\tau_n}}{type context}\\
-\produzione{\gamma}{\CtxElem{\x_1}{\rgr_1}, \ldots, \CtxElem{\x_n}{\rgr_n}}{grade context}\\
+\produzione{\gamma}{\CtxElem{\x_1}{\grdec_1}, \ldots, \CtxElem{\x_n}{\grdec_n}}{grade context}\\
+%\produzione{\Gamma}{\CtxElem{\x_1}{\tau_1}{\rgr_1}, \ldots, \CtxElem{\x_n}{\tau_n}{\rgr_n}}{type and grade context}\\
+%\produzione{\omega}{\CtxElem{\x_1}{\varphi_1}, \ldots, \CtxElem{\x_n}{\varphi_n}}{ownership context}\\
+\produzione{\varphi}{\FieldUGrade{\f_1}{\rgr_1}\ldots\FieldUGrade{\f_n}{\rgr_n}}{field (usage) grades}\\
+\produzione{\grdec}{\UGrDec{\rgr}{\varphi}}{grade decoration}
 \end{grammatica}
 \caption{Grade decorations and contexts}
 \label{fig:ctx}
@@ -187,13 +189,13 @@ Analogously to the resource-aware semantics, typechecking needs information from
 \begin{itemize}
 \item $\ftypes{\C}$ and $\fgrades{\C}$ give, for each class $\C$, the sequences $\FieldType{\f_1}{\tau_1} \ldots \FieldType{\f_n}{\tau_n}$ and $\FieldUGrade{\f_1}{\rgr_1}\ldots\FieldUGrade{\f_n}{\rgr_n}$ representing maps from the field names of $\C$ to their types and grades, respectively
 \item  $\mtype{\C}{\m}$ gives, for each method $\m$ of class $\C$, the tuple $\mType{\T_1\ldots\T_n}{\T}{\Gamma'}$ of its parameter types and return type
-\item $\mgrade{\C}{\m}$ gives, for each method $\m$ of class $\C$, \EZComm{da completare}
+\item $\mown{\C}{\m}$ gives, for each method $\m$ of class $\C$, \EZComm{da completare}
 \item $\subt$ is the subtyping relation, being, on class names, the reflexive and transitive closure of the $\aux{extends}$ relation. 
 \end{itemize}
 The (standard) definitions are omitted.\EZComm{o in Appendice?}
 
 %Source code (expressions) does not mention references, so we only need a context of variables. 
-The judgment for value expressions has shape $\HasType{\Gamma}{\gamma}{\ve}{\tau}{\rgr}$. 
+The judgment for value expressions has shape $\TypingVExp{\Gamma}{\gamma}{\ve}{\tau}{\grdec}$. 
 The judgment for expressions has shape 
 $\TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}$, where $\gamma$ and $\gamma'$ model the resources available before and after evaluating $\e$, respectively. They are defined in \cref{fig:typing-exp}. 
 \EZComm{far notare approccio non sottostrutturale e spiegare il motivo} 
@@ -201,61 +203,62 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}$, where $\gamma$ and $\gamma'$ mode
 \begin{small}
 \begin{math}
 \begin{array}{l}
-%\NamedRule{t-var}{}
-%{ \HasType{\UCtxElem{\x}{\rgr}{\tau}}{\x}{\tau}{\rgr}}
-%{}
-%\\[4ex]
-%\NamedRule{t-field-access}{\HasType{\Gamma}{\x}{\C}}
-%{
-%\TypingExp{\Gamma}
-%{\gamma,\UCtxElem{\x}{\rgr}{\varphi,\FieldUGrade{\f_i}{\rgr_i}}}
-%{\FieldAccess{\x}{\f_i}}
-%{\Graded{\tau_i}{\UGrDec{\rgr\rmul\sgr}{\varphi_i}}}
-%{\gamma,\UCtxElem{\x}{\rgr}{\varphi,\FieldUGrade{\f_i}{\rgr'_i}}}}
-%{
-%\ftypes{\C}=\FieldType{\f_1}{\tau_1},\ldots, \FieldType{\f_n}{\tau_n}\\
-%i\in 1..n\\
-%\rgr'_i\rsum\sgr\rord\rgr_i\\
-%\fgrades{\tau_i}=\varphi_i
-%}
-%\\[6ex]
-%\mbox{\EZComm{regola del metodo solo abbozzata!}}
-%\\
-%\NamedRule{t-invk}
-%{\HasType{\Gamma}{\x}{\C}\BigSpace\HasType{\Gamma}{\x_i}{\tau_i}\ \Space i\in 1..n}{\TypingExp{\Gamma}
-%{\gamma,\gamma^\textit{pre}}{\MethCall{\x}{\m}{\x_1,\ldots,\x_n}}{\Graded{\tau}{\grdec}}
-%{\gamma,\gamma^\textit{post}}}{
-%\gamma^\textit{pre}=\CtxElem{\x}{\grdec_0},\CtxElem{\x_1}{\grdec_1},\ldots,\CtxElem{\x_n}{\grdec_n}\\
-%\mtype{\C}{\m}=\mType{\tau_1\ldots\tau_n}{\tau}\\
-%\mgrade{\C}{\m}=\mGrade{\gamma_\m^\textit{pre}}{\grdec}{\gamma_\m^\textit{post}}\\
-%\gamma_\m^\textit{pre}=\CtxElem{\this}{\grdec_0'},\CtxElem{\y_1}{\grdec'_1},\ldots,\CtxElem{\y_n}{\grdec'_n}\\
-%\gamma_\m^\textit{post}=\CtxElem{\this}{\grdec_0''},\CtxElem{\y_1}{\grdec''_1},\ldots,\CtxElem{\y_n}{\grdec''_n}\\
-%\gamma^\textit{post}=\ldots
-%}
-%\\[6ex]
-\NamedRule{t-new}{\HasType{\Gamma}{\x_i}{\tau_i}\ \Space \forall i\in 1..n}
-{\TypingExp{\Gamma}
-{\gamma,\gamma^\textit{pre}}
-{\New{\C}{\x_1,\ldots,\x_n}}
+\NamedRule{t-var}{} 
+{ \TypingVExp{\Gamma}{(\CtxElem{\x}{\grdec})}{\x}{\Graded{\tau}{\grdec}}}
+{\Gamma(\x)=\tau}
+\\[3ex]
+\end{array}
+\end{math}
+\hrule
+\begin{math}
+\begin{array}{l}
+\\
+\NamedRule{t-field-access}
+{}
+{
+\TypingExp{\Gamma}{\gamma,\CtxElem{\x}{\UGrDec{\rgr_i}{\varphi,\FieldUGrade{\f_i}{\rgr}}}} 
+{\FieldAccess{\x}{\f_i}}
+{\Graded{\tau_i}{\UGrDec{\rgr\rmul\sgr}{\varphi_i}}}{\gamma,\CtxElem{\x}{\UGrDec{\rgr'_i}{\varphi,\FieldUGrade{\f_i}{\rgr'}}}}
+}
+{
+\Gamma(\x)=\C\\
+\ftypes{\C}=\Field{\f_1}{\tau_1} \ldots \Field{\f_n}{\tau_n}\ \Space i\in 1..n\\
+\rgr_i'\rsum\sgr\rord\rgr_i\\
+\fgrades{\tau_i}=\varphi_i
+}
+\\[6ex]
+\NamedRule{t-invk}
+{\TypingVExp{\Gamma}{\gamma_0}{\x}{\Graded{\C}{\grdec}}\BigSpace\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\grdec_i}}\ \Space i\in 1..n}
+{\TypingExp{\Gamma}{\gamma}
+{\MethCall{\x}{\m}{\ve_1,\ldots,\ve_n}}{\T}
+{\gamma'}}
+{
+\Gamma(\x)=\C\\
+\mtype{\C}{\m}=\mType{\tau_1\ldots\tau_n}{\grdec_0\ldots\grdec_n}{\T}{\grdec_0'\ldots\grdec_n'}\\
+\gamma'\ctxsum\gamma_0\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma
+}
+\\[5ex]
+\NamedRule{t-new}
+{\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\rgr_i}}\ \Space i\in 1..n}
+{\TypingExp{\Gamma}{\gamma}
+{\New{\C}{\ve_1,\ldots,\ve_n}}
 {\UGraded{\C}{\rgr}{\varphi}}
-{\gamma,\gamma^\textit{post}
+{\gamma'
 }
 }
 {
-\ftypes{\C}=\FieldType{\f_1}{\tau_1},\ldots, \FieldType{\f_n}{\tau_n}\\
-\fgrades{\C}=\FieldUGrade{\f_1}{\sgr_1},\ldots, \FieldUGrade{\f_n}{\sgr_n}\\
-\gamma^\textit{pre}=\UCtxElem{\x_1}{\rgr_1}{\varphi_1},\ldots,\UCtxElem{\x_n}{\rgr_n}{\varphi_n}\\
-\gamma^\textit{post}=\UCtxElem{\x_1}{\rgr'_1}{\varphi_1},\ldots,\UCtxElem{\x_n}{\rgr'_n}{\varphi_n}\\
-\rgr'_i\rsum\rgr\rmul\sgr_i\rord\rgr_i\ \forall i\in 1..n\\
-}
+\fields{\C}=\UField{\tau_1}{\rgr_1}{\f_1} \ldots \UField{\tau_n}{\rgr_n}{\f_n}\\
+\gamma'\ctxsum\rgr\rmul(\gamma_1\ctxsum\ldots\ctxsum\gamma_n)\ctxord\gamma}
 \\[5ex]
 \newcommand{\LocalGamma}{\hat{\Gamma}}
-\NamedRule{t-let}{
+\NamedRule{t-let}
+{
 \TypingExp{\Gamma}{\gamma}{\e}{\Graded{\tau}{\grdec}}{\gamma'}\BigSpace\TypingExp{\Gamma,\CtxElem{\x}{\tau}}{\gamma',\CtxElem{\x}{\grdec}}{\e'}{\T}{\gamma''}
 }
-{\TypingExp{\Gamma}{\gamma}{\Let{\x}{\e}{\e'}}{\T}{\gamma''}}
+{
+\TypingExp{\Gamma}{\gamma}{\Let{\x}{\e}{\e'}}{\T}{\gamma''}
+}
 {}
-
 \end{array}
 \end{math}
 \end{small}
