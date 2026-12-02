@@ -216,9 +216,9 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}$, where $\gamma$ and $\gamma'$ mode
 \NamedRule{t-field-access}
 {}
 {
-\TypingExp{\Gamma}{\gamma,\CtxElem{\x}{\UGrDec{\rgr_i}{\varphi,\FieldUGrade{\f_i}{\rgr}}}} 
+\TypingExp{\Gamma}{\gamma,\CtxElem{\x}{\UGrDec{\rgr}{\varphi,\FieldUGrade{\f_i}{\rgr_i}}}} 
 {\FieldAccess{\x}{\f_i}}
-{\Graded{\tau_i}{\UGrDec{\rgr\rmul\sgr}{\varphi_i}}}{\gamma,\CtxElem{\x}{\UGrDec{\rgr'_i}{\varphi,\FieldUGrade{\f_i}{\rgr'}}}}
+{\Graded{\tau_i}{\UGrDec{\rgr\rmul\sgr}{\varphi_i}}}{\gamma,\CtxElem{\x}{\UGrDec{\rgr}{\varphi,\FieldUGrade{\f_i}{\rgr_i'}}}}
 }
 {
 \Gamma(\x)=\C\\
