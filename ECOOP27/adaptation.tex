@@ -94,11 +94,11 @@ $\RedVal{\ve}{\env}{\rgr}{\val}{\env'}$. As discussed in \cite{BianchiniDGZ23oop
 \RedVal{\x}{\env}{\rgr_0}{\loc}{\env_0}\\
 \RedVal{\ve_1}{\env_0}{\rgr_1}{\val_1}{\env_1}\\
 \ldots\\
-\RedVal{\ve_n}{\env_{n-1}}{\rgr_n}{\val_n}{\env'}\\
-\reduce{\Conf{\Subst{\Subst{\e}{\y_0}{\this}}{\y_i}{\x_i}^{i\in 1..n}}{\env',\EnvElem{\y}{\rgr_0}{\loc},\EnvElem{\y_i}{\rgr_i}{\val_i}^{i\in 1..n}}{\mem}}{\rgr}{\vconf}
+\RedVal{\ve_n}{\env_{n-1}}{\rgr_n}{\val_n}{\env_n}\\
+\reduce{\Conf{\Subst{\Subst{\e}{\y}{\this}}{\y_i}{\x_i}^{i\in 1..n}}{\env_n,\EnvElem{\y}{\rgr_0}{\loc},\EnvElem{\y_i}{\rgr_i}{\val_i}^{i\in 1..n}}{\mem}}{\rgr}{\bez\Conf{\val}{\env'}{\mem'}\eez}
 \end{array}
 }
-{ \reduce{\Conf{\MethCall{\x}{\m}{\ve_1,\ldots,\ve_n}}{\env}{\mem}}{\rgr}{\vconf}}
+{ \reduce{\Conf{\MethCall{\x}{\m}{\ve_1,\ldots,\ve_n}}{\env}{\mem}}{\rgr}{\Conf{\val}{\bez\Subst{\Subst{\env'}{\x}{\y}}{\ve_i}{\y_i}^{i\in 1..n}\eez}{\mem'}}}
 {\mem(\loc)=\Obj{\C}{\_}\\
 \mbody{\C}{\m}=\Pair{\x_1\dots\x_n}{\e}\\
 \y_i\not\in\dom{\env'}\ \forall i\in 0..n
@@ -110,7 +110,7 @@ $\RedVal{\ve}{\env}{\rgr}{\val}{\env'}$. As discussed in \cite{BianchiniDGZ23oop
 \ldots\\
 \RedVal{\ve_n}{\env_{n-1}}{\rgr\rmul\rgr_n}{\val_n}{\env'}\\
 \end{array}}
-{ \reduce{\Conf{\New{\C}{\ve_1,\ldots,\ve_n}}{\env}{\mem}}{\rgr}{\Conf{\loc}{\env'}{\mem,\MemElem{\loc}{\Obj{\C}{\GradedValInd{\val}{1}{\rgr},\ldots,\GradedValInd{\val}{n}{\rgr}}}}}}
+{ \reduce{\Conf{\New{\C}{\ve_1,\ldots,\ve_n}}{\env}{\mem}}{\rgr}{\Conf{\loc}{\env'}{\mem,\MemElem{\loc}{\Obj{\C}{\GradedValInd{\val}{1}{\rgr\rmul\rgr},\ldots,\GradedValInd{\val}{n}{\rgr\rmul\rgr}}}}}}
 {
   \fnames{\C}=\f_1\ldots\f_n\\
 \loc\not\in\dom{\mem}
@@ -145,7 +145,8 @@ In the expressions which specify a receiver, that is, in rules \refToRule{field-
 Rule \refToRule{field-access} checks that the the object state has as many fields as those of the object's class, including one with the specified name (second and third side condition). 
 The resource contained in the field is returned. Some amount (ownership) $\sgr$ of such resource is consumed, and eduction is stuck if the current amount is not enough (fourth side condition). The result is produced with a reduction grade being (overapproximated by) the product of the object's grade with the consumed amount (last side condition). \EZComm{giusto?}
 
-In rule \refToRule{invk}, method look-up is performed for the specified name. If a method is found, and parameters are as many as arguments, then the method body is evaluated in an environment enriched by associating the receiver to the implicit parameter $\this$, and arguments to parameters, with their grades. To avoid clashes, parameter names are replaced by fresh variables.
+In rule \refToRule{invk}, method look-up is performed for the specified name. If a method is found, and parameters are as many as arguments, then the method body is evaluated in an environment enriched by associating to each method's parameter, including the implicit parameter $\this$, the graded value denoted by the corresponding argument. To avoid clashes, parameter names are replaced by fresh variables. \bez 
+For each argument which is a variable, the residual availability of the denoted reference after method's execution is retrieved. The environment $\Subst{\env}{\ve}{\x}$ is obtained from $\env$ by replacing $\x$ with $\ve$ if $\ve$ is a variable, otherwise it is $\env$. \eez
 
 Rule \refToRule{new} checks that the constructor invocation has as many arguments as the fields of the object's class (first side condition). 
 A fresh object identifier (reference) is added in memory. Each field of the object state is initialized with the corresponding argument, which should be produced  with a grade which is the product of the grade of the object with that of the object's field.
@@ -169,7 +170,7 @@ As customary in resource-aware semantics, in addition to standard cases, evaluat
 \caption{Grade decorations and contexts}
 \label{fig:ctx}
 \end{figure}
-Grade decorations consist of a (usage) grade and a (sequence representing) a map from field names to field (usage) grades. Contexts are (sequences representing) maps which associate to variables either types or grades.  
+Grade decorations consist of a (usage) grade and a (sequence representing) a map from field names to field (usage) grades. Contexts are (sequences representing) maps which associate to variables either types or grade decorations.  
 
 In a grade decoration  $\grdec=\UGrDec{\rgr}{\varphi}$, the meaning of the usage grade $\rgr$ is that customary in graded type systems.
 We informally recall this meaning  below by considering the affinity algebra and the algebra of modifiers introduced in \cref{ex:alg}. 
@@ -231,7 +232,7 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}$, where $\gamma$ and $\gamma'$ mode
 {\TypingVExp{\Gamma}{\gamma_0}{\x}{\Graded{\C}{\grdec}}\BigSpace\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\grdec_i}}\ \Space i\in 1..n}
 {\TypingExp{\Gamma}{\gamma\rsum\hat{\gamma}}
 {\MethCall{\x}{\m}{\ve_1,\ldots,\ve_n}}{\T}
-{\gamma'}}
+{\hat{\gamma}\ctxsum\gamma'}}
 {
 \Gamma(\x)=\C\\
 \mtype{\C}{\m}=\mType{\tau_1\ldots\tau_n}{\grdec_0\ldots\grdec_n}{\T}{\grdec_0'\ldots\grdec_n'}\\
