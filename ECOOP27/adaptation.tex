@@ -229,7 +229,7 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}$, where $\gamma$ and $\gamma'$ mode
 \\[6ex]
 \NamedRule{t-invk}
 {\TypingVExp{\Gamma}{\gamma_0}{\x}{\Graded{\C}{\grdec}}\BigSpace\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\grdec_i}}\ \Space i\in 1..n}
-{\TypingExp{\Gamma}{\gamma}
+{\TypingExp{\Gamma}{\gamma\rsum\hat{\gamma}}
 {\MethCall{\x}{\m}{\ve_1,\ldots,\ve_n}}{\T}
 {\gamma'}}
 {
