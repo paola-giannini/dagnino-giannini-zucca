@@ -4,7 +4,9 @@
  The extended syntax is given in \cref{fig:ext-syntax}. 
 \begin{figure}
 \begin{grammatica}
-\produzione{\e}{\x\mid\FieldAccess{\x}{\f}\mid\FieldUpdate{\x}{\f}{\y}\mid\Free{\x}\mid\MethCall{\x}{\m}{\xs}\mid\New{\C}{\xs}\mid\Let{\x}{\e}{\e'}}{expression}\\
+\produzione{\ve}{\x}{value expression}\\
+\produzione{\e}{\FieldAccess{\x}{\f}\mid\FieldUpdate{\x}{\f}{\ve}\mid\Free{\x}\mid\MethCall{\x}{\m}{\vs}\mid\New{\C}{\vs}}{expression}\\
+\seguitoproduzione{\Return{\ve}\mid\Let{\x}{\e}{\e'}}{}\\
 \produzione{\tau}{\C}{non-graded type}\\
 \produzione{\grdec}{\GrDec{\Rgr}{\rgr}{\varphi}}{grade decoration}\\
 \produzione{\T}{\Graded{\tau}{\grdec}}{(graded) type}\\
@@ -43,11 +45,15 @@ The new constructs are handled by the rules in \cref{fig:ext-semantics}.
 \begin{small}
 \begin{math}
 \begin{array}{l}
-\NamedRule{field-update}{ }
-{\Red{\FieldUpdate{\x}{\f_k}{\y}}{\env,\EnvElem{\y}{\rgr}{\loc'}}{\mem,\MemElem{\loc}{\obj}}{\bullet}{\bullet}{\env,\EnvElem{\y}{\rgr'}{\loc'}}{\MemElem{\loc}{\Subst{\obj}{\Pair{\iota'}{\sgr}}{k}}}}
+\bez
+\NamedRule{field-update}{ 
+\RedVal{\ve}{\env}{\rgr}{\val}{\env'}
+}
+{\Red{\FieldUpdate{\x}{\f_k}{\ve}}{\env}{\mem,\MemElem{\loc}{\obj}}{\bullet}{\bullet}{\env'}{\MemElem{\loc}{\Subst{\obj}{\Pair{\val}{\rgr}}{k}}}}
 {\EnvElem{\x}{\_}{\loc}\in\env\\
   \fnames{\C}=\f_1\ldots\f_n\Space    k\in 1..n\\ 
-\rgr'\rsum\sgr\rord\rgr}
+}
+\eez
 \\[3ex]
 \NamedRule{free}{}
 {\Red{\Free{\x}}{\env,\EnvElem{\x}{\rgr}{\loc}}{\mem,\MemElem{\loc}{\obj}}{\bullet}{\bullet}{\env}{\mem}}
@@ -67,10 +73,14 @@ The new constructs are handled by the rules in \cref{fig:ext-semantics}.
 
 In rules \refToRule{field-update} and \refToRule{free} the receiver should denote a reference in the current memory. If the reference is \emph{dangling}, that is, undefined in the current memory, then reduction is stuck. 
 
-Rule \refToRule{field-aupdates} checks that the the object state has as many fields as those of the object's class, including one with the specified name (second side condition). 
-The resource contained in the field is returned. Some amount (ownership) $\sgr$ of such resource is consumed, and eduction is stuck if the current amount is not enough (fourth side condition). The result is produced with a reduction grade being (overapproximated by) the product of the object's grade with the consumed amount (last side condition). \EZComm{giusto?}
+\bez
+Rule \refToRule{field-update} checks that the the object state has as many fields as those of the object's class, including one with the specified name (second side condition). 
+The field of the object state is updated with the value of the second argument.
 
+In rule \refToRule{free}, the denoted reference is removed from the memory. \EZComm{l'ho tolto anche dall'ambiente ma forse nella semantica ha senso solo dalla memoria}
 
+Finally, rule \refToRule{let-seq} is analogous to rule \refToRule{let}, apart that there is no value passing. 
+\eez
 
 \subsection{Type system}
 
@@ -89,53 +99,80 @@ Note that the sum is undefined when the assumption on one side is not enough to 
 % This is an additional source of partiality, besides the case in which the types in the two contexts are different. 
 
 The extended typing rules are given in \cref{fig:ext-typing-exp}. They use the following definitions:
-
 \begin{figure}
 \begin{small}
 \begin{math}
 \begin{array}{l}
-
-%\NamedRule{t-var}{}
-%{ \TypingExp{\Gamma}{\AUCtxElem{\x}{\Rgr}{\rgr}{\varphi}{\tau}}
-%{\x}
-%{\Graded{\tau}{\GrDec{\Sgr}{\sgr}{\varphi}}}
-%{\Gamma,\AUCtxElem{\x}{\Rgr'}{\rgr'}{\varphi}{\tau}}
-%}
-%{\Pair{\Rgr'}{\rgr'}\rsum\Pair{\Sgr}{\sgr}\rord\Pair{\Rgr}{\rgr}}
-%\\[4ex]
-%\NamedRule{t-field-access}{\HasType{\Gamma}{\x}{\C}}
-%{
-%\TypingExp{\Gamma}
-%{\gamma,\AUCtxElem{\x}{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}}}
-%{\FieldAccess{\x}{\f_i}}
-%{\Graded{\tau_i}{\GrDec{\rgr\rmul\Sgr\rsum\Rgr\rmul(\rgr_i\rsum\Rgr_i)}{\rgr\rmul\sgr}{\varphi_i}}}
-%{\gamma,\AUCtxElem{\x}{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr'_i}{\rgr'_i}}}}
-%{
-%\ftypes{\C}=\FieldType{\f_1}{\tau_1},\ldots, \FieldType{\f_n}{\tau_n}\ i\in 1..n\\
-%\Pair{\Rgr'_i}{\rgr'_i}\rsum\Pair{\Sgr}{\sgr}\rord\Pair{\Rgr_i}{\rgr_i}\\
-%\rgr'_i\rsum\Rgr_i\rord\Sgr\\
-%\fgrades{\tau_i}=\varphi_i
-%}
-%\\[4ex]
-%\NamedRule{t-field-update}{\HasType{\Gamma}{\x}{\C}\BigSpace\HasType{\Gamma}{\y}{\tau_i}}
-%{\TypingExp{\Gamma}{\gamma,\AUCtxElem{\x}{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}},\AUCtxElem{\y}{\Sgr}{\sgr}{\varphi'}}
-%{\FieldUpdate{\x}{\f}{\y}}{\bullet}{\gamma,\AUCtxElem{\x}{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Sgr_i}{\sgr_i}},\AUCtxElem{\y}{\Sgr'}{\sgr'}{\varphi'}}}
-%{
-%\ftypes{\C}=\FieldType{\f_1}{\tau_1},\ldots, \FieldType{\f_n}{\tau_n}\\
-%\Pair{(\Rgr\rsum\rgr)\rmul \Sgr_i}{(\Rgr\rsum\rgr)\rmul\sgr_i}\rsum\Pair{\Sgr'}{\sgr'}\rord\Pair{\Sgr}{\sgr}\\
-%}
-%\\[4ex]
-%\NamedRule{t-invk}{}{}{}
-%\\[4ex]
-%\NamedRule{t-new}{}{}{}
-%\\[4ex]
-%\NamedRule{t-let}{}{}{}
+%\NamedRule{t-var}{} 
+%{ \TypingVExp{\Gamma}{\CtxElem{\x}{\grdec}}{\x}{\Graded{\tau}{\grdec}}}
+%{\Gamma(\x)=\tau}
+%\\[3ex]
+%\end{array}
+%\end{math}
+%\hrule
+%\begin{math}
+%\begin{array}{l}
+%\\
+\bez
+\NamedRule{t-field-access}
+{}
+{
+\TypingExp{\Gamma}{\gamma,\CtxElem{\x}{\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}}}} 
+{\FieldAccess{\x}{\f_i}}
+{\Graded{\tau_i}{\GrDec{\rgr\rmul\Sgr\rsum\Rgr\rmul(\rgr_i\rsum\Rgr_i)}{\rgr\rmul\sgr}{\varphi_i}}}{\gamma,\CtxElem{\x}{\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr'_i}{\rgr_i'}}}}
+}
+{
+\Gamma(\x)=\C\\
+%\ftypes{\C}=\Field{\f_1}{\tau_1} \ldots \Field{\f_n}{\tau_n}\ \Space i\in 1..n\\
+\Pair{\Rgr'_i}{\rgr_i'}\rsum\Pair{\Sgr}{\sgr}\rord\Pair{\Rgr_i}{\rgr_i}\\
+\fgrades{\tau_i}=\varphi_i
+}
+\eez
+\\[6ex]
+\NamedRule{t-invk}
+{\TypingVExp{\Gamma}{\gamma_0}{\x}{\Graded{\C}{\grdec_0}}\BigSpace\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\grdec_i}}\ \Space i\in 1..n}
+{\TypingExp{\Gamma}{\gamma\rsum\gamma'}
+{\MethCall{\x}{\m}{\ve_1,\ldots,\ve_n}}{\T}
+{\gamma\ctxsum\gamma''}}
+{
+\Gamma(\x)=\C\\
+\mtype{\C}{\m}=\mType{\tau_1\ldots\tau_n}{\grdec_0\ldots\grdec_n}{\T}{\grdec_0'\ldots\grdec_n'}\\
+\gamma'=\CtxElem{\x}{\grdec_0}\ctxsum\sum_{\ve_i=\x_i}\CtxElem{\x_i}{\grdec_i}\\
+\gamma''\ctxsum\gamma_0\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma'
+}
+\\[6ex]
+\bez
+\NamedRule{t-new}
+{\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\grdec_i}}\ \Space i\in 1..n}
+{\TypingExp{\Gamma}{\gamma}
+{\New{\C}{\ve_1,\ldots,\ve_n}}
+{\UGraded{\C}{\rgr}{\varphi}}
+{\gamma'
+}
+}
+{
+\fields{\C}=\Field{\tau_1}{{\grdec_1}}{\f_1} \ldots \Field{\tau_n}{{\grdec_n}}{\f_n}\ \Space i\in 1..n\\
+\gamma'\ctxsum\rgr\rmul(\gamma_1\ctxsum\ldots\ctxsum\gamma_n)\ctxord\gamma\\
+\varphi=\FieldGrDec{\f_1}{\grdec_1},\ldots,\FieldGrDec{\f_n}{\grdec_n}
+}
+\eez
+\\[5ex]
+\newcommand{\LocalGamma}{\hat{\Gamma}}
+\NamedRule{t-let}
+{
+\TypingExp{\Gamma}{\gamma}{\e}{\Graded{\tau}{\grdec}}{\gamma'}\BigSpace\TypingExp{\Gamma,\CtxElem{\x}{\tau}}{\gamma',\CtxElem{\x}{\grdec}}{\e'}{\T}{\gamma''}
+}
+{
+\TypingExp{\Gamma}{\gamma}{\Let{\x}{\e}{\e'}}{\T}{\gamma''}
+}
+{}
 \end{array}
 \end{math}
 \end{small}
 \caption{Extended typing rules for expressions}
 \label{fig:ext-typing-exp} 
 \end{figure}
+
 
 \EZComm{PER ORA NON HO GESTITO SUBTYPING E WEAKENING}
 

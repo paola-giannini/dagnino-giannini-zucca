@@ -164,7 +164,7 @@ As customary in resource-aware semantics, in addition to standard cases, evaluat
 \produzione{\gamma}{\CtxElem{\x_1}{\grdec_1}, \ldots, \CtxElem{\x_n}{\grdec_n}}{grade context}\\
 %\produzione{\Gamma}{\CtxElem{\x_1}{\tau_1}{\rgr_1}, \ldots, \CtxElem{\x_n}{\tau_n}{\rgr_n}}{type and grade context}\\
 %\produzione{\omega}{\CtxElem{\x_1}{\varphi_1}, \ldots, \CtxElem{\x_n}{\varphi_n}}{ownership context}\\
-\produzione{\varphi}{\FieldUGrade{\f_1}{\rgr_1}\ldots\FieldUGrade{\f_n}{\rgr_n}}{field (usage) grades}\\
+\produzione{\varphi}{\FieldGrDec{\f_1}{\rgr_1}\ldots\FieldGrDec{\f_n}{\rgr_n}}{field (usage) grades}\\
 \produzione{\grdec}{\UGrDec{\rgr}{\varphi}}{grade decoration}
 \end{grammatica}
 \caption{Grade decorations and contexts}
@@ -182,15 +182,15 @@ then a program context cannot use (the result of) $\e$ more than once; for insta
 In the algebra of modifiers, a variable with usage grade $\readonly$ cannot be updated in $\e$; conversely, if the usage grade in the type of $\e$ is $\readonly$,  then a program context cannot use (the result of) $\e$ as $\mut$; for instance, $\e$ cannot initialize a variable declared with usage $\mut$. 
 
 %Until now, this is the approach taken, with minor variations, in existing graded type systems in literature. 
-We describe now the meaning of the field (usage) grades $\varphi$, which are a key novelty of our approach. First of all, we expect a grade decoration $\grdec=\UGrDec{\rgr}{\FieldUGrade{\f_1}{\rgr_1}\ldots\FieldUGrade{\f_n}{\rgr_n}}$ to be paired with a class name $\C$ such that $\f_1, \ldots, \f_n$ are exactly the field names of $\C$. 
+We describe now the meaning of the field (usage) grades $\varphi$, which are a key novelty of our approach. First of all, we expect a grade decoration $\grdec=\UGrDec{\rgr}{\FieldGrDec{\f_1}{\rgr_1}\ldots\FieldGrDec{\f_n}{\rgr_n}}$ to be paired with a class name $\C$ such that $\f_1, \ldots, \f_n$ are exactly the field names of $\C$. 
 
 Then, for each $i\in 1..n$, the meaning of $\rgr_i$ is analogous to that of the usage grade $\rgr$, with the difference that it denotes the \emph{indirect usage} of the resource referred by field $\f_i$ through an access to such field. \EZComm{da espandere e migliorare}
 
 Analogously to the resource-aware semantics, typechecking needs information from the class table, as modeled by the following functions:
 \begin{itemize}
-\item $\ftypes{\C}$ and $\fgrades{\C}$ give, for each class $\C$, the sequences $\FieldType{\f_1}{\tau_1} \ldots \FieldType{\f_n}{\tau_n}$ and $\FieldUGrade{\f_1}{\rgr_1}\ldots\FieldUGrade{\f_n}{\rgr_n}$ representing maps from the field names of $\C$ to their types and grades, respectively
-\item  $\mtype{\C}{\m}$ gives, for each method $\m$ of class $\C$, the tuple $\mType{\T_1\ldots\T_n}{\T}{\Gamma'}$ of its parameter types and return type
-\item $\mown{\C}{\m}$ gives, for each method $\m$ of class $\C$, \EZComm{da completare}
+\item $\fields{\C}$ gives, for each class $\C$, the sequence $\Field{\tau_1}{{\grdec_1}}{\f_1} \ldots \Field{\tau_n}{{\grdec_n}}{\f_n}$ of its fields with their graded types
+\item $\fgrades{\C}$ gives, for each class $\C$, its field grades, that is, $\fgrades{\C}={\FieldGrDec{\f_1}{\grdec_1}\ldots\FieldGrDec{\f_n}{\grdec_n}}$ if $\fields{\C}=\Field{\tau_1}{{\grdec_1}}{\f_1} \ldots \Field{\tau_n}{{\grdec_n}}{\f_n}$
+\item  $\mtype{\C}{\m}$ gives, for each method $\m$ of class $\C$, the tuple \EZComm{da completare}
 \item $\subt$ is the subtyping relation, being, on class names, the reflexive and transitive closure of the $\aux{extends}$ relation. 
 \end{itemize}
 The (standard) definitions are omitted.\EZComm{o in Appendice?}
@@ -205,7 +205,7 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}$, where $\gamma$ and $\gamma'$ mode
 \begin{math}
 \begin{array}{l}
 \NamedRule{t-var}{} 
-{ \TypingVExp{\Gamma}{(\CtxElem{\x}{\grdec})}{\x}{\Graded{\tau}{\grdec}}}
+{ \TypingVExp{\Gamma}{\CtxElem{\x}{\grdec}}{\x}{\Graded{\tau}{\grdec}}}
 {\Gamma(\x)=\tau}
 \\[3ex]
 \end{array}
@@ -217,30 +217,35 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}$, where $\gamma$ and $\gamma'$ mode
 \NamedRule{t-field-access}
 {}
 {
-\TypingExp{\Gamma}{\gamma,\CtxElem{\x}{\UGrDec{\rgr}{\varphi,\FieldUGrade{\f_i}{\rgr_i}}}} 
+\TypingExp{\Gamma}{\gamma,\CtxElem{\x}{\UGrDec{\rgr}{\varphi,\FieldGrDec{\f_i}{\rgr_i}}}} 
 {\FieldAccess{\x}{\f_i}}
-{\Graded{\tau_i}{\UGrDec{\rgr\rmul\sgr}{\varphi_i}}}{\gamma,\CtxElem{\x}{\UGrDec{\rgr}{\varphi,\FieldUGrade{\f_i}{\rgr_i'}}}}
+{\Graded{\tau_i}{\UGrDec{\rgr\rmul\sgr}{\varphi_i}}}{\gamma,\CtxElem{\x}{\UGrDec{\rgr}{\varphi,\FieldGrDec{\f_i}{\rgr_i'}}}}
 }
 {
 \Gamma(\x)=\C\\
-\ftypes{\C}=\Field{\f_1}{\tau_1} \ldots \Field{\f_n}{\tau_n}\ \Space i\in 1..n\\
+\fields{\C}=\Field{\tau_1}{\_}{\f_1} \ldots \Field{\tau_n}{\_}{\f_n}\ \Space i\in 1..n\\
 \rgr_i'\rsum\sgr\rord\rgr_i\\
 \fgrades{\tau_i}=\varphi_i
 }
 \\[6ex]
+\mbox{\EZComm{regola del metodo ancora da sistemare}}\\
+\bez
 \NamedRule{t-invk}
-{\TypingVExp{\Gamma}{\gamma_0}{\x}{\Graded{\C}{\grdec}}\BigSpace\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\grdec_i}}\ \Space i\in 1..n}
-{\TypingExp{\Gamma}{\gamma\rsum\hat{\gamma}}
+{\TypingVExp{\Gamma}{\gamma_0}{\x}{\Graded{\C}{\grdec_0}}\BigSpace\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\grdec_i}}\ \Space i\in 1..n}
+{\TypingExp{\Gamma}{\gamma\rsum\gamma'}
 {\MethCall{\x}{\m}{\ve_1,\ldots,\ve_n}}{\T}
-{\hat{\gamma}\ctxsum\gamma'}}
+{\gamma\ctxsum\gamma''}}
 {
 \Gamma(\x)=\C\\
 \mtype{\C}{\m}=\mType{\tau_1\ldots\tau_n}{\grdec_0\ldots\grdec_n}{\T}{\grdec_0'\ldots\grdec_n'}\\
-\gamma'\ctxsum\gamma_0\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma
+\gamma'=\CtxElem{\x}{\grdec_0}\ctxsum\sum_{\ve_i=\x_i}\CtxElem{\x_i}{\grdec_i}\\
+\gamma''\ctxsum\gamma_0\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma'
 }
-\\[5ex]
+\eez
+\\[7ex]
+\bez
 \NamedRule{t-new}
-{\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\rgr_i}}\ \Space i\in 1..n}
+{\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\grdec_i}}\ \Space i\in 1..n}
 {\TypingExp{\Gamma}{\gamma}
 {\New{\C}{\ve_1,\ldots,\ve_n}}
 {\UGraded{\C}{\rgr}{\varphi}}
@@ -248,8 +253,11 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}$, where $\gamma$ and $\gamma'$ mode
 }
 }
 {
-\fields{\C}=\UField{\tau_1}{\rgr_1}{\f_1} \ldots \UField{\tau_n}{\rgr_n}{\f_n}\\
-\gamma'\ctxsum\rgr\rmul(\gamma_1\ctxsum\ldots\ctxsum\gamma_n)\ctxord\gamma}
+\fields{\C}=\Field{\tau_1}{{\grdec_1}}{\f_1} \ldots \Field{\tau_n}{{\grdec_n}}{\f_n}\ \Space i\in 1..n\\
+\gamma'\ctxsum\rgr\rmul(\gamma_1\ctxsum\ldots\ctxsum\gamma_n)\ctxord\gamma\\
+\varphi=\FieldGrDec{\f_1}{\grdec_1},\ldots,\FieldGrDec{\f_n}{\grdec_n}
+}
+\eez
 \\[5ex]
 \newcommand{\LocalGamma}{\hat{\Gamma}}
 \NamedRule{t-let}

@@ -126,20 +126,16 @@
 \newcommand{\UGraded}[3]{\Graded{#1}{\UGrDec{#2}{#3}}}
 
 %costrutti
+\newcommand{\C}{\mvar{C}}
+\newcommand{\D}{\mvar{D}}
+%\newcommand{\Object}{\terminale{Object}}
+%\newcommand{\Unit}{\terminale{Unit}}
 \newcommand{\this}{\terminale{this}}
 \newcommand{\FieldAccess}[2]{#1\terminale{.}#2}
 \newcommand{\MethCall}[3]{#1{\terminale{.}}#2\terminale{(}#3\terminale{)}}
 \newcommand{\New}[2]{\terminale{new}\; #1\terminale{(}#2\terminale{)}}
-%\newcommand{\FieldUpdate}[3]{#1\terminale{.}#2 \terminale{=}\, #3}
-%\newcommand{\unit}{\terminale{unit}}
-%\newcommand{\Free}[1]{\terminale{free}\, #1}
-%\newcommand{\Seq}[2]{#1\terminale{;}\, #2}
 \newcommand{\Return}[1]{\terminale{return}\, #1} 
 \newcommand{\Let}[3]{\terminale{let}\ #1\ \terminale{=}\ #2\ \terminale{in}\ #3} 
-\newcommand{\C}{\mvar{C}}
-\newcommand{\D}{\mvar{D}}
-%\newcommand{\Object}{\terminale{Object}}
-\newcommand{\Unit}{\terminale{Unit}}
 
 %grade decorations and contexts
 \newcommand{\grdec}{\mathcal{R}} %grade decoration
@@ -157,7 +153,7 @@
 \newcommand{\MType}[2]{#1\Rightarrow #2}
 \newcommand{\mOwn}[3]{\{#1\}\_:#2\{#3\}}
 \newcommand{\subt}{\leq}
-%\newcommand{\Field}[2]{#1\ #2\terminale{;}}
+\newcommand{\Field}[3]{#1^#2\ #3\terminale{;}}
 \newcommand{\FieldType}[2]{#1:#2}
 \newcommand{\FieldUGrade}[2]{#1:#2}
 \newcommand{\UField}[3]{\Graded{#1}{#2}\ #3\terminale{;}}
@@ -169,15 +165,15 @@
 \newcommand{\CtxElem}[2]{#1:#2}
 \newcommand{\VarType}[2]{#1:#2}
 \newcommand{\VarGrade}[2]{#1:#2}
-\newcommand{\Field}[2]{#1 :#2}
+\newcommand{\FieldGrDec}[2]{#1 :#2}
 
 %\newcommand{\Graded}[4]{{#1}^{#2\diamond#3\{#4\}}}
 %\newcommand{\GradedInd}[4]{#1_#2^{#3_#2\diamond#4_#2}}
 %\newcommand{\GradedVal}[3]{{#1}^{#3_{#2}}_{#2}}
 
 %type system
-\newcommand{\TypingVExp}[4]{#1\vdash #3:#2\Rightarrow #4} 
-\newcommand{\TypingExp}[5]{#1\vdash #3:#2\Rightarrow #4;#5} 
+\newcommand{\TypingVExp}[4]{#1;#2\vdash #3: #4} 
+\newcommand{\TypingExp}[5]{#1;#2\vdash #3:#4\Rightarrow #5} 
 %\newcommand{\Typing}[5]{#1;#2;#3\vdash #4:#5}
 %\newcommand{\HasGradedType}[5]{#1;#2 \vdash #3:\Graded{#4}{#5}}
 
