@@ -186,6 +186,7 @@ We describe now the meaning of the field (usage) grades $\varphi$, which are a k
 
 Then, for each $i\in 1..n$, the meaning of $\rgr_i$ is analogous to that of the usage grade $\rgr$, with the difference that it denotes the \emph{indirect usage} of the resource referred by field $\f_i$ through an access to such field. \EZComm{da espandere e migliorare}
 
+\bez
 The typing rules use the following definitions.
 \begin{description}
 
@@ -217,10 +218,11 @@ $\gamma\ctxord(\UGrDec{\rgr}{\varphi}, \gamma')$ if $\x\notin \dom{\gamma}$ and 
 $(\CtxElem{\x}{\UGrDec{\rgr_1}{\varphi_1}},\gamma) \ctxord (\CtxElem{\x}{\UGrDec{\rgr_2}{\varphi_2}}, \gamma')$ if $\rgr_1\rord\rgr_2$, \EZComm{relazione sui $\varphi$} and $\gamma \ctxord \gamma'$
 \end{quote}
 \end{description}
- We briefly discuss the above definitions. 
+ We briefly discuss the above definitions. \EZComm{da fare}
+ \eez
 
-Sum of contexts is a key technical feature of our approach. 
- Usually, in graded type systems, such sum is defined pointwise, that is, for each variable occurring in both sides, required to have the same type, the usage grades are summed. 
+%Sum of contexts is a key technical feature of our approach. 
+% Usually, in graded type systems, such sum is defined pointwise, that is, for each variable occurring in both sides, required to have the same type, the usage grades are summed. 
 
 %%Intuitively, a context models, for each resource, its amount required by some code, hence when combining subterms the sum of the amounts is required.
 %Here, the sum is still performed by-variable, but we have to take into account assumption grades as well. Assume to have $\CtxElem{\x}{\Rgr_1}{\rgr_1}{\tau}$ and $\CtxElem{\x}{\Rgr_2}{\rgr_2}{\tau}$ in the two contexts, respectively. In the first context, the assumption $\Rgr_1$ means that $\x$ can be used elsewhere with grade (at most) $\Rgr_1$.  When summing the contexts, $\x$ is used with grade $\rgr_2$, hence this amount should be subtracted from $\Rgr_1$. The same holds conversely. Altogether, $\x$ can still be used elsewhere with a grade which is the meet of the two residual assumptions. 
