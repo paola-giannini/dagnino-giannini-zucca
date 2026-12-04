@@ -14,18 +14,7 @@
 \end{grammatica}
 \caption{Extended syntax and grade decorations}\label{fig:ext-syntax}
 \end{figure}
-In addition to previous constructs, we add field update and deallocation. 
-
-Grade decorations have the enriched shape $\GrDec{\Rgr}{\rgr}{\varphi}$, where $\Rgr$ is an \emph{assumption grade}.\footnote{We use different metavariables for assumption grades as a help for the reader; however, both assumption and usage grades are just grades in the underlying grade algebra.}
-Assumption grades are a key novelty of our approach; we informally describe their meaning  by considering, again, the affinity algebra and the algebra of modifiers introduced in \cref{ex:alg}. 
-
-Assume to typecheck an expression $\e$ in a context where the variable $\x$ has assumption grade $\Rgr$. The meaning is that the expression $\e$ (the programmer) can safely assume that the reference denoted by $\x$ is used at most $\Rgr$ times/in $\Rgr$ mode  in an enclosing program context. The assumption decoration $\Rgr$ in the type of $\e$ expresses that an enclosing program context can safely assume that (the reference which is the result of) $\e$  is used at most $\Rgr$ times/in $\Rgr$ mode elsewhere. 
-
-For instance, in the affinity algebra, a variable with assumption grade $0$ denotes a \emph{unique} reference, that is, one never used elsewhere; conversely, if the assumption decoration in the type of $\e$ is $\infty$ (no assumption), then a program context cannot assume 
-anything on (the result of) $\e$; for instance, $\e$ cannot initialize a variable declared with assumption $0$ (unique). In the algebra of modifiers, a variable with assumption grade $\readonly$ denotes a reference which cannot be updated elsewhere; conversely, if the assumption decoration in the type is $\mut$, then a program context cannot assume 
-anything on (the result of) $\e$; for instance, $\e$ cannot initialize a variable declared with assumption $\readonly$. Note that assumption and usage grades both $\readonly$ means that the reference is \emph{immutable}. 
-
-The meaning of field assumption grades is analogous.\EZComm{da espandere e migliorare}
+In addition to previous constructs, we add field update and deallocation. Grade decorations have an enriched shape, which we will illustrate in \cref{sect:ext-typesystem}.
 
 \subsection{Resource-aware semantics}
 
@@ -56,8 +45,8 @@ The new constructs are handled by the rules in \cref{fig:ext-semantics}.
 \eez
 \\[3ex]
 \NamedRule{free}{}
-{\Red{\Free{\x}}{\env,\EnvElem{\x}{\rgr}{\loc}}{\mem,\MemElem{\loc}{\obj}}{\bullet}{\bullet}{\env}{\mem}}
-{}
+{\Red{\Free{\x}}{\env}{\mem,\MemElem{\loc}{\obj}}{\bullet}{\bullet}{\env}{\mem}}
+{\EnvElem{\x}{\_}{\loc}\in\env}
 \\[4ex]
 \NamedRule{let-seq}{
   \reduce{\Conf{\e}{\env}{\mem}}{\sgr}{\Conf{\bullet}{\env'}{\mem'}} \BigSpace
@@ -77,28 +66,65 @@ In rules \refToRule{field-update} and \refToRule{free} the receiver should denot
 Rule \refToRule{field-update} checks that the the object state has as many fields as those of the object's class, including one with the specified name (second side condition). 
 The field of the object state is updated with the value of the second argument.
 
-In rule \refToRule{free}, the denoted reference is removed from the memory. \EZComm{l'ho tolto anche dall'ambiente ma forse nella semantica ha senso solo dalla memoria}
-
-Finally, rule \refToRule{let-seq} is analogous to rule \refToRule{let}, apart that there is no value passing. 
+In rule \refToRule{free}, the denoted reference is removed from the memory. Finally, rule \refToRule{let-seq} is analogous to rule \refToRule{let}, apart that there is no value passing. 
 \eez
 
-\subsection{Type system}
+\subsection{Type system}\label{sect:ext-typesystem}
 
-Information extracted from the class table is as before, apart that usage grades are replaced by pairs of assumption and usage grades. The sum of such pairs is defined as follows:
+Grade decorations have the enriched shape $\GrDec{\Rgr}{\rgr}{\varphi}$, where $\Rgr$ is an \emph{assumption grade}\footnote{We use different metavariables for assumption grades as a help for the reader; however, both assumption and usage grades are just grades in the underlying grade algebra.}. 
+Assumption grades are a key novelty of our approach; we informally describe their meaning  by considering, again, the affinity algebra and the algebra of modifiers introduced in \cref{ex:alg}. 
 
+Assume to typecheck an expression $\e$ in a context where the variable $\x$ has assumption grade $\Rgr$. The meaning is that the expression $\e$ (the programmer) can safely assume that the reference denoted by $\x$ is used at most $\Rgr$ times/in $\Rgr$ mode  in an enclosing program context. The assumption decoration $\Rgr$ in the type of $\e$ expresses that an enclosing program context can safely assume that (the reference which is the result of) $\e$  is used at most $\Rgr$ times/in $\Rgr$ mode elsewhere. 
+
+For instance, in the affinity algebra, a variable with assumption grade $0$ denotes a \emph{unique} reference, that is, one never used elsewhere; conversely, if the assumption decoration in the type of $\e$ is $\infty$ (no assumption), then a program context cannot assume 
+anything on (the result of) $\e$; for instance, $\e$ cannot initialize a variable declared with assumption $0$ (unique). In the algebra of modifiers, a variable with assumption grade $\readonly$ denotes a reference which cannot be updated elsewhere; conversely, if the assumption decoration in the type is $\mut$, then a program context cannot assume 
+anything on (the result of) $\e$; for instance, $\e$ cannot initialize a variable declared with assumption $\readonly$. Note that assumption and usage grades both $\readonly$ means that the reference is \emph{immutable}. 
+
+The meaning of field assumption grades is analogous.\EZComm{da espandere e migliorare}
+
+\bez
+Operations on contexts are defined as before, apart that usage grades are replaced by pairs of assumption and usage grades, which are combined as follows:
+
+\begin{description}
+\item[Sum]
 \begin{quote}
 $\Pair{\Rgr_1}{\rgr_1}\rsum\Pair{\Rgr_2}{\rgr_2}=\Pair{(\Rgr_1 \rsub \rgr_2) \rmeet (\Rgr_2 \rsub \rgr_1)}{(\rgr_1\rsum\rgr_2)}$
 \end{quote}
 
-Such sum is a key technical feature of our approach. Suppose to have two occurrences of $\x$ with assumption/usage grades $\Pair{\Rgr_1}{\rgr_1}$ and $\Pair{\Rgr_2}{\rgr_2}$, respectively.
+\item[Product]
+\begin{quote}
+$\sgr\rmul\Pair{\Rgr}{\rgr}=\Pair{\Rgr}{\sgr\rmul\rgr}$
+\end{quote}
+
+\item[Subtyping]
+\begin{quote}
+$\Pair{\Rgr_1}{\rgr_1}\rord\Pair{\Rgr_2}{\rgr_2}$ if $\Rgr_2\rord\Rgr_1$ and $\rgr_1\rord\rgr_2$
+\end{quote}
+\end{description}
+
+%We briefly discuss the above definitions. 
+
+ Sum of assumption/usage grades, and the resulting sum of contexts, are a key technical feature of our approach. 
+In graded type systems in literature, and in \cref{sect:typesystem}, such sum is defined pointwise, that is, for each variable occurring in both sides, the usage grades are summed. 
+%Intuitively, a context models, for each resource, its amount required by some code, hence when combining subterms the sum of the amounts is required.
+Here, the sum is still performed by-variable, but we have to take into account assumption grades as well. Suppose to have two occurrences of $\x$ with assumption/usage grades $\Pair{\Rgr_1}{\rgr_1}$ and $\Pair{\Rgr_2}{\rgr_2}$, respectively.
 To get the combined usage, the usage grades are summed, as customary in graded type systems. Which will be the combined assumption?
 The first occurrence assumes that $\x$ can be used elsewhere with grade (at most) $\Rgr_1$.  Since $\x$ is used elsewhere (in the second occurrence) with grade $\rgr_2$, this amount should be subtracted from $\Rgr_1$. The same holds conversely. Altogether, $\x$ can still be used elsewhere with a grade which is the meet of the two residual assumptions. 
 For a concrete example, consider the algebra of extended natural numbers. Assuming to have two occurrences of $\x$ with assumption/usage grades $\Pair{3}{2}$ and $\Pair{2}{3}$, respectively.We get $3-3=0$ and $2-2=0$, hence we have assumption $0$ in the sum.  %In \cref{ex:ex1} later we show an example of code where this situation arises. 
 
 Note that the sum is undefined when the assumption on one side is not enough to cover the usage in the other.
-% This is an additional source of partiality, besides the case in which the types in the two contexts are different. 
 
-The extended typing rules are given in \cref{fig:ext-typing-exp}. They use the following definitions:
+The product of a grade with a context is defined as usual in graded type systems; note that assumption grades are not affected.
+
+%In a more general type, usage grades and assumption grades can decrease and increase, respectively. For instance, considering affinity grades,
+%an expression of type $\Graded{\C}{0}{\omega}$ can be used where a usage grade 1 and no assumption grade are required: as a concrete example, an argument which is unique and can be used with no constraints can be safely passed to a method handling the parameter in an affine way and assuming nothing about it. 
+
+ In a more general (weaker) context, resources can be added and/or their available usage grade can increase; on the other hand, assumption grades can dicrease. For instance, again considering affinity grades, an expression which can be typechecked assuming to have one copy of $\x$, and assumption $\infty$ (that is, no constraints on how $\x$ should be used elsewhere) can be typechecked as well if more than 1 copy of $\x$ is available, each one never used elsewhere). 
+\eez
+
+Information extracted from the class table is as before, apart that usage grades are replaced by pairs of assumption and usage grades. 
+
+The extended typing rules are given in \cref{fig:ext-typing-exp}. 
 \begin{figure}
 \begin{small}
 \begin{math}
