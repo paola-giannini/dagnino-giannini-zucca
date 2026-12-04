@@ -162,8 +162,6 @@ As customary in resource-aware semantics, in addition to standard cases, evaluat
 \begin{grammatica} 
 \produzione{\Gamma}{\CtxElem{\x_1}{\tau_1}, \ldots, \CtxElem{\x_n}{\tau_n}}{type context}\\
 \produzione{\gamma}{\CtxElem{\x_1}{\grdec_1}, \ldots, \CtxElem{\x_n}{\grdec_n}}{grade context}\\
-%\produzione{\Gamma}{\CtxElem{\x_1}{\tau_1}{\rgr_1}, \ldots, \CtxElem{\x_n}{\tau_n}{\rgr_n}}{type and grade context}\\
-%\produzione{\omega}{\CtxElem{\x_1}{\varphi_1}, \ldots, \CtxElem{\x_n}{\varphi_n}}{ownership context}\\
 \produzione{\varphi}{\FieldGrDec{\f_1}{\rgr_1}\ldots\FieldGrDec{\f_n}{\rgr_n}}{field (usage) grades}\\
 \produzione{\grdec}{\UGrDec{\rgr}{\varphi}}{grade decoration}
 \end{grammatica}
@@ -215,7 +213,8 @@ $\rgr\ctxmul(\CtxElem{\x}{\UGrDec{\sgr}{\varphi}},\gamma)=\CtxElem{\x}{\UGrDec{\
 \begin{quote}
 $\emptyset\ctxord\gamma$\\
 $\gamma\ctxord(\UGrDec{\rgr}{\varphi}, \gamma')$ if $\x\notin \dom{\gamma}$ and $\gamma \ctxord \gamma'$\\
-$(\CtxElem{\x}{\UGrDec{\rgr_1}{\varphi_1}},\gamma) \ctxord (\CtxElem{\x}{\UGrDec{\rgr_2}{\varphi_2}}, \gamma')$ if $\rgr_1\rord\rgr_2$, \EZComm{relazione sui $\varphi$} and $\gamma \ctxord \gamma'$
+$(\CtxElem{\x}{\UGrDec{\rgr_1}{\varphi_1}},\gamma) \ctxord (\CtxElem{\x}{\UGrDec{\rgr_2}{\varphi_2}}, \gamma')$ if $\rgr_1\rord\rgr_2$, $\varphi_1\ctxord\varphi_2$, and $\gamma \ctxord \gamma'$, where\\
+$\FieldGrDec{\f_1}{\rgr_1}\ldots\FieldGrDec{\f_n}{\rgr_n}\rord\FieldGrDec{\f_1}{\sgr_1}\ldots\FieldGrDec{\f_n}{\sgr_n}$ if $\rgr_i\rord\sgr_i$ for all $i\in 1..n$
 \end{quote}
 \end{description}
  We briefly discuss the above definitions. \EZComm{da fare}
@@ -248,7 +247,7 @@ Analogously to the resource-aware semantics, typechecking needs information from
 The (standard) definitions are omitted.\EZComm{o in Appendice?}
 
 %Source code (expressions) does not mention references, so we only need a context of variables. 
-The judgment for value expressions has shape $\TypingVExp{\Gamma}{\gamma}{\ve}{\tau}{\grdec}$. 
+The judgment for value expressions has shape $\TypingVExp{\Gamma}{\gamma}{\ve}{\T}$. 	\EZComm{condizione buona formatezza modulo subtyping}
 The judgment for expressions has shape 
 $\TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}$, where $\gamma$ and $\gamma'$ model the resources available before and after evaluating $\e$, respectively. They are defined in \cref{fig:typing-exp}. 
 \EZComm{far notare approccio non sottostrutturale e spiegare il motivo} 
@@ -280,7 +279,6 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}$, where $\gamma$ and $\gamma'$ mode
 \fgrades{\tau_i}=\varphi_i
 }
 \\[6ex]
-\mbox{\EZComm{regola del metodo ancora da sistemare}}\\
 \bez
 \NamedRule{t-invk}
 {\TypingVExp{\Gamma}{\gamma_0}{\x}{\Graded{\C}{\grdec_0}}\BigSpace\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\grdec_i}}\ \Space i\in 1..n}
@@ -290,14 +288,14 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}$, where $\gamma$ and $\gamma'$ mode
 {
 \Gamma(\x)=\C\\
 \mtype{\C}{\m}=\mType{\tau_1\ldots\tau_n}{\grdec_0\ldots\grdec_n}{\T}{\grdec_0'\ldots\grdec_n'}\\
-\gamma'=\CtxElem{\x}{\grdec_0}\ctxsum\sum_{\ve_i=\x_i}\CtxElem{\x_i}{\grdec_i}\\
+\gamma''=\CtxElem{\x}{\grdec_0}\ctxSum\sum_{i\ s.t. \ve_i=\x_i}\CtxElem{\x_i}{\grdec'_i}\\
 \gamma''\ctxsum\gamma_0\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma'
 }
 \eez
 \\[7ex]
 \bez
 \NamedRule{t-new}
-{\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\grdec_i}}\ \Space i\in 1..n}
+{\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\rgr\rmul\grdec_i}}\ \Space i\in 1..n}
 {\TypingExp{\Gamma}{\gamma}
 {\New{\C}{\ve_1,\ldots,\ve_n}}
 {\UGraded{\C}{\rgr}{\varphi}}
@@ -306,12 +304,18 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}$, where $\gamma$ and $\gamma'$ mode
 }
 {
 \fields{\C}=\Field{\tau_1}{{\grdec_1}}{\f_1} \ldots \Field{\tau_n}{{\grdec_n}}{\f_n}\ \Space i\in 1..n\\
-\gamma'\ctxsum\rgr\rmul(\gamma_1\ctxsum\ldots\ctxsum\gamma_n)\ctxord\gamma\\
+\gamma'\ctxsum\gamma_1\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma\\
 \varphi=\FieldGrDec{\f_1}{\grdec_1},\ldots,\FieldGrDec{\f_n}{\grdec_n}
 }
 \eez
 \\[5ex]
-\newcommand{\LocalGamma}{\hat{\Gamma}}
+\bez
+\NamedRule{t-ret}
+{\TypingVExp{\Gamma}{\gamma}{\ve}{\T}}
+{\TypingExp{\Gamma}{\gamma'}{\Return{\ve}}{\T}{\gamma''}}
+{\gamma''\ctxsum\gamma\ctxord\gamma'}
+\eez
+\\[5ex]
 \NamedRule{t-let}
 {
 \TypingExp{\Gamma}{\gamma}{\e}{\Graded{\tau}{\grdec}}{\gamma'}\BigSpace\TypingExp{\Gamma,\CtxElem{\x}{\tau}}{\gamma',\CtxElem{\x}{\grdec}}{\e'}{\T}{\gamma''}
@@ -329,15 +333,14 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}$, where $\gamma$ and $\gamma'$ mode
 
 \EZComm{PER ORA NON HO GESTITO SUBTYPING E WEAKENING}
 
-Rule \refToRule{t-var} is the standard rule for variables in graded type systems. The availability of the resource denoted by $\x$ is $\rgr$ before evaluating the variable occurrence. 
-Some amount $\sgr$ of the resource is used to obtain the result, letting a residual availability $\rgr'$. Of course the initial availability should be enough to allow the usage. 
-
-Rule \refToRule{t-field-access} is partly analogous, but handles \emph{indirect usage}. The availability of the resource denoted by $\FieldAccess{\x}{\f_i}$ (through such field access) is $\rgr_i$ before evaluating the field access occurrence. As in \refToRule{t-var}, some amount $\sgr$ is used to obtain the result, letting a residual availability $\rgr_i'$, and the initial availability should be enough to allow the usage. 
-The key difference is that the availability of the result is obtained by \emph{multiplying} the grade of $\x$ with the used amount $\sgr$. In other words, the receiver's grade acts as a scale facor, as will be illustrated by the examples in the following. The field grades of the result are those declared in its class.
+\bez
+Rule \refToRule{t-var} is standard.
+\refToRule{t-field-access} handles \emph{indirect usage}. The availability of the resource denoted by $\FieldAccess{\x}{\f_i}$ (through such field access) is $\rgr_i$ before evaluating the field access. Some amount $\sgr$ is used to obtain the result, letting a residual availability $\rgr_i'$, and the initial availability should be enough to allow the usage.  The availability of the result is obtained by \emph{multiplying} the grade of $\x$ with the used amount $\sgr$. In other words, the receiver's grade acts as a scale facor, as will be illustrated by the examples in the following. The field grades of the result are those declared in its class.
+\eez
 
 \EZComm{regola del metodo da fare}
 
-Rule \refToRule{t-new} \EZComm{da completare}
+Rule \refToRule{t-new} checks that the constructor arguments are as many as the fields of the class. Each argument should have the non-graded type of the corresponding field, with a grade decoration obtained by multiplying the usage grade of the result with that declared for the field. The field grades of the result are those declared in its class.
 
 \subsection{Examples} 
  
