@@ -164,23 +164,18 @@
 \newcommand{\ctxmul}{\rmul}
 \newcommand{\ctxord}{\preceq}
 \newcommand{\CtxElem}[2]{#1:#2}
+\newcommand{\CtxElemNarrow}[2]{#1{:}#2}
 \newcommand{\VarType}[2]{#1:#2}
 \newcommand{\VarGrade}[2]{#1:#2}
 \newcommand{\FieldGrDec}[2]{#1 :#2}
 
-%\newcommand{\Graded}[4]{{#1}^{#2\diamond#3\{#4\}}}
-%\newcommand{\GradedInd}[4]{#1_#2^{#3_#2\diamond#4_#2}}
-%\newcommand{\GradedVal}[3]{{#1}^{#3_{#2}}_{#2}}
-
 %type system
 \newcommand{\TypingVExp}[4]{#1;#2\vdash #3: #4} 
 \newcommand{\TypingExp}[5]{#1;#2\vdash #3:#4\Rightarrow #5} 
-%\newcommand{\Typing}[5]{#1;#2;#3\vdash #4:#5}
-%\newcommand{\HasGradedType}[5]{#1;#2 \vdash #3:\Graded{#4}{#5}}
+\newcommand{\TypingExpNarrow}[5]{#1;#2{\vdash} #3{:}#4{\Rightarrow} #5} 
 
 %SECONDA PARTE ASSUMPTIONS
 \newcommand{\FieldUpdate}[3]{#1\terminale{.}#2 \terminale{=}\, #3}
-%\newcommand{\unit}{\terminale{unit}}
 \newcommand{\Free}[1]{\terminale{free}\, #1}
 \newcommand{\Seq}[2]{#1\terminale{;}\, #2}
 \newcommand{\GrDec}[3]{\PairGr{#1}{#2}{\scriptstyle\langle}#3{\scriptstyle\rangle}}
@@ -188,7 +183,7 @@
 %\newcommand{\Field}[4]{\Graded{#1}{\PairGr{#2}{#3}}\ #4\terminale{;}}
 \newcommand{\AUCtxElem}[5]{\CtxElem{#1}{\GrDec{#2}{#3}{#4}}{#5}}
 \newcommand{\PairGr}[2]     {#1{\diamond}#2}
-
+\newcommand{\AUGraded}[5]{\Graded{#1}{\GrDec{#2}{#3}{#4}}{#5}}
 
 %semantica
 \newcommand{\loc} {\iota} %metavariabile locazioni
@@ -211,85 +206,6 @@
 \newcommand{\Red}[7]{\reduce{\Conf{#1}{#2}{#3}}{#4}{\Conf{#5}{#6}{#7}}}
 \newcommand{\Subst}[3]{#1[#2/#3]}
 
-%%typing judgments
-%\newcommand{\IsWFEnv}[3]{#2\vdash#3 : #1}
-%\newcommand{\IsWFObj}[3]{#1\vdash#2:#3}
-%\newcommand{\IsWFMem}[2]{\vdash_{#1}#2\, \diamond}
-%\newcommand{\typeof}[2]{\aux{type}_{#1}(#2)}
-%
-%\newcommand{\Restrict}[2]{{#1}_{\mid#2}}
-%\newcommand{\DReach}[4]{#1\xrightarrow[#2]{#3}#4}
-%\newcommand{\Reach}[3]{#1\xrightarrow[#2]{\star}#3}
-%\newcommand{\IsWFConfPure}[5]{#1;#2\sststile{#3}{}#4:#5} 
-%\newcommand{\IsWFConf}[4]{#1\sststile{#2}{}#3:#4}
-%\newcommand{\ResGamma}{\Theta}
-%\newcommand{\RefSet}{\mathcal{I}}
-%\newcommand{\From}[2]{#1\ \aux{from}\ #2}
-%
-%
-%%promotion
-%\newcommand{\aliasing}{\mathcal{A}}
-%\newcommand{\Alias}[2]{#1\Rightarrow#2}
-%%\newcommand{\EqStar}[3]{#1\doteq_{#2}#3}
-%%\newcommand{\NotEqStar}[3]{#1\not\doteq_{#2}#3}
-%\newcommand{\OptEqs}[2]{\aliasing_{\Pair{#1}{#2}}}
-%%%\newcommand{\Closure}[1]{#1^\star}
-%\newcommand{\IsWFExpEq}[4]{#1\vdash#2:#3\mid #4}
-%%\newcommand{\Type}[2]{\aux{T}_{#1}(#2)} %da eliminare
-%\newcommand{\Borrowed}{\mathcal{B}}
-%%\newcommand{\Alive}[3]{\aux{Alive}_{#1,#2}(#3)}
-%%\newcommand{\Aliased}[1]{\hat{#1}}
-%\newcommand{\CtxSum}[3]{#1\rsum_{#2}#3}
-%\newcommand{\res}{\aux{res}}
-%
-%%esempi
-%%\newcommand{\intType}{\terminale{int}}
-%%\newcommand{\Dtt}{\texttt{D}}
-%\newcommand{\fone}{\texttt{f1}}
-%\newcommand{\ftwo}{\texttt{f1}}
-%
-%%soundness
-%\newcommand{\erase}[1]{\lceil#1\rceil} 
-%\newcommand{\vconfE}{\tilde{\vconf}}
-%\newcommand{\reduceE}[2]{#1\Rightarrow#2}
-%%\newcommand{\FinalUsage}[3]{#1\xRightarrow[#2]{\star}#3} %da eliminare
-%\newcommand{\GrReach}[6]{#1\xrightarrow[#2\diamond#3]{#4\diamond#5}#6} %usato solo in soundness, da eliminare?
-%
-%%%USATI SOLO IN APPENDICE
-%\newcommand{\IsWFConfOld}[5]{#1;#2\sststile{#3}{}#4:#5} %da eliminare
-%\newcommand{\IsWFMemOld}[3]{\vdash_{#2}#3 : #1} %da eliminare
-%%\newcommand{\RemoveEl}[2]{#1{\setminus}\{#2\}}
-%%\newcommand{\SommaS}[2]{+_{#1}#2}
-%%%\newcommand{\rsh}{\gg} 
-%\newcommand{\refToRuleP}[1]{rule~\textsc{\small (#1)}}
-%\newcommand{\envE}{\boldsymbol{\rho}}
-%\newcommand{\memE}{\boldsymbol{\mu}}
-%%\newcommand{\IsWFField}[4]{#1\vdash_{#2} #3 : #4}
-%
-%%%%%%%%% Double \widehat and \widetilde
-%\makeatletter
-%\newcommand{\doublewidetilde}[1]{{%
-%  \mathpalette\double@widetilde{#1}%
-%}}
-%\newcommand{\double@widetilde}[2]{%
-%  \sbox\z@{$\m@th#1\widetilde{#2}$}%
-%  \ht\z@=.9\ht\z@
-%  \widetilde{\box\z@}%
-%}
-%\makeatother
-%
-%
-%
-%\makeatletter
-%\newcommand{\doublewidehat}[1]{{%
-%  \mathpalette\double@widehat{#1}%
-%}}
-%\newcommand{\double@widehat}[2]{%
-%  \sbox\z@{$\m@th#1\widehat{#2}$}%
-%  \ht\z@=.9\ht\z@
-%  \widehat{\box\z@}%
-%}
-%\makeatother
 
 
 

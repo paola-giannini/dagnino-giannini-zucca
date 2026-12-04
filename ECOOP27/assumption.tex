@@ -129,69 +129,57 @@ The extended typing rules are given in \cref{fig:ext-typing-exp}.
 \begin{small}
 \begin{math}
 \begin{array}{l}
-%\NamedRule{t-var}{} 
-%{ \TypingVExp{\Gamma}{\CtxElem{\x}{\grdec}}{\x}{\Graded{\tau}{\grdec}}}
-%{\Gamma(\x)=\tau}
-%\\[3ex]
-%\end{array}
-%\end{math}
-%\hrule
-%\begin{math}
-%\begin{array}{l}
-%\\
 \bez
 \NamedRule{t-field-access}
 {}
 {
-\TypingExp{\Gamma}{\gamma,\CtxElem{\x}{\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}}}} 
+\TypingExpNarrow{\Gamma}{\gamma,\CtxElemNarrow{\x}{\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}}}} 
 {\FieldAccess{\x}{\f_i}}
-{\Graded{\tau_i}{\GrDec{\rgr\rmul\Sgr\rsum\Rgr\rmul(\rgr_i\rsum\Rgr_i)}{\rgr\rmul\sgr}{\varphi_i}}}{\gamma,\CtxElem{\x}{\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr'_i}{\rgr_i'}}}}
+{\Graded{\tau_i}{\GrDec{\rgr\rmul\Sgr\rsum\Rgr\rmul(\rgr_i\rsum\Rgr_i)}{\rgr\rmul\sgr}{\varphi_i}}}{\gamma,\CtxElemNarrow{\x}{\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr'_i}{\rgr_i'}}}}
 }
 {
 \Gamma(\x)=\C\\
-%\ftypes{\C}=\Field{\f_1}{\tau_1} \ldots \Field{\f_n}{\tau_n}\ \Space i\in 1..n\\
+\fields{\C}=\Field{\tau_1}{\_}{\f_1} \ldots \Field{\tau_n}{\_}{\f_n}\\
+i\in 1..n\\
 \Pair{\Rgr'_i}{\rgr_i'}\rsum\Pair{\Sgr}{\sgr}\rord\Pair{\Rgr_i}{\rgr_i}\\
 \fgrades{\tau_i}=\varphi_i
 }
 \eez
 \\[6ex]
-\NamedRule{t-invk}
-{\TypingVExp{\Gamma}{\gamma_0}{\x}{\Graded{\C}{\grdec_0}}\BigSpace\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\grdec_i}}\ \Space i\in 1..n}
-{\TypingExp{\Gamma}{\gamma\rsum\gamma'}
-{\MethCall{\x}{\m}{\ve_1,\ldots,\ve_n}}{\T}
-{\gamma\ctxsum\gamma''}}
+\bez
+\NamedRule{t-field-update}
+{\TypingVExp{\Gamma}{\gamma}{\ve}{\T}}
+{\TypingExp{\Gamma}{\gamma}{\FieldUpdate{\x}{\f_i}{\ve}}{\bullet}{}}
 {
 \Gamma(\x)=\C\\
-\mtype{\C}{\m}=\mType{\tau_1\ldots\tau_n}{\grdec_0\ldots\grdec_n}{\T}{\grdec_0'\ldots\grdec_n'}\\
-\gamma'=\CtxElem{\x}{\grdec_0}\ctxsum\sum_{\ve_i=\x_i}\CtxElem{\x_i}{\grdec_i}\\
-\gamma''\ctxsum\gamma_0\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma'
+\fields{\C}=\Field{\tau_1}{\_}{\f_1} \ldots \Field{\tau_n}{\_}{\f_n}\Space i\in 1..n
 }
-\\[6ex]
+\eez
+\\[4ex]
 \bez
 \NamedRule{t-new}
-{\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\grdec_i}}\ \Space i\in 1..n}
+{\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\rgr\rmul\grdec_i}}\ \Space i\in 1..n}
 {\TypingExp{\Gamma}{\gamma}
 {\New{\C}{\ve_1,\ldots,\ve_n}}
-{\UGraded{\C}{\rgr}{\varphi}}
+{\AUGraded{\C}{\rzero}{\rgr}{\varphi}}
 {\gamma'
 }
 }
 {
 \fields{\C}=\Field{\tau_1}{{\grdec_1}}{\f_1} \ldots \Field{\tau_n}{{\grdec_n}}{\f_n}\ \Space i\in 1..n\\
-\gamma'\ctxsum\rgr\rmul(\gamma_1\ctxsum\ldots\ctxsum\gamma_n)\ctxord\gamma\\
+\gamma'\ctxsum\gamma_1\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma\\
 \varphi=\FieldGrDec{\f_1}{\grdec_1},\ldots,\FieldGrDec{\f_n}{\grdec_n}
 }
 \eez
 \\[5ex]
-\newcommand{\LocalGamma}{\hat{\Gamma}}
-\NamedRule{t-let}
+\bez
+\NamedRule{t-free}
+{}
 {
-\TypingExp{\Gamma}{\gamma}{\e}{\Graded{\tau}{\grdec}}{\gamma'}\BigSpace\TypingExp{\Gamma,\CtxElem{\x}{\tau}}{\gamma',\CtxElem{\x}{\grdec}}{\e'}{\T}{\gamma''}
-}
-{
-\TypingExp{\Gamma}{\gamma}{\Let{\x}{\e}{\e'}}{\T}{\gamma''}
+\TypingExp{\Gamma}{\gamma,\CtxElem{\x}{\GrDec{\rzero}{\_}{\_}}}{\Free{\x}}{\bullet}{\gamma}
 }
 {}
+\eez
 \end{array}
 \end{math}
 \end{small}
