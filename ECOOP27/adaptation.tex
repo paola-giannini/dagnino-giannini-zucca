@@ -186,6 +186,56 @@ We describe now the meaning of the field (usage) grades $\varphi$, which are a k
 
 Then, for each $i\in 1..n$, the meaning of $\rgr_i$ is analogous to that of the usage grade $\rgr$, with the difference that it denotes the \emph{indirect usage} of the resource referred by field $\f_i$ through an access to such field. \EZComm{da espandere e migliorare}
 
+The typing rules use the following definitions.
+\begin{description}
+
+\item[Sum] The context $\gamma\ctxsum\gamma'$ is defined by:
+\begin{quote}
+$\gamma\ctxsum\emptyset=\gamma$\\
+ $(\CtxElem{\x}{\UGrDec{\rgr_1}{\varphi}}, \gamma_1) \ctxsum(\CtxElem{\x}{\UGrDec{\rgr_2}{\varphi}}, \gamma_2) = \CtxElem{\x}{\UGrDec{(\rgr_1\rsum\rgr_2)}{\varphi}},(\gamma_1\ctxsum\gamma_2)$
+ \\  
+$(\CtxElem{\x}{\grdec}, \Gamma_1)\ctxsum\Gamma_2=\CtxElem{\x}{\grdec},(\Gamma_1\ctxsum\Gamma_2)$ if $\x\not\in\dom{\Gamma_2}$
+\end{quote}
+
+\item[Product] The context $\rgr\rmul\gamma$ is defined by:
+\begin{quote}
+$\rgr\ctxmul\emptyset=\emptyset$\\
+$\rgr\ctxmul(\CtxElem{\x}{\UGrDec{\sgr}{\varphi}},\gamma)=\CtxElem{\x}{\UGrDec{\rgr\rmul\sgr}{\varphi}},(\rgr\ctxmul\gamma)$
+\end{quote}
+
+%\item[Subtyping] The relation $\T\subt\T'$ is defined by:
+%\begin{quote}
+%%$\GradedInd{\tau}{1}{\Rgr}{\rgr}\subt\GradedInd{\tau}{2}{\Rgr}{\rgr}$ if $\tau_1\subt\tau_2$, $\rgr_2\rord\rgr_1$, $\Rgr_1\rord\Rgr_2$
+%\end{quote}
+
+%\item[Compatibility] The relation $\tau\comp\tau''$ holds if either $\tau\subt\tau'$ or $\tau'\subt\tau$.
+
+\item[Weakening]  The relation $\gamma\ctxord\gamma'$ is defined by
+\begin{quote}
+$\emptyset\ctxord\gamma$\\
+$\gamma\ctxord(\UGrDec{\rgr}{\varphi}, \gamma')$ if $\x\notin \dom{\gamma}$ and $\gamma \ctxord \gamma'$\\
+$(\CtxElem{\x}{\UGrDec{\rgr_1}{\varphi_1}},\gamma) \ctxord (\CtxElem{\x}{\UGrDec{\rgr_2}{\varphi_2}}, \gamma')$ if $\rgr_1\rord\rgr_2$, \EZComm{relazione sui $\varphi$} and $\gamma \ctxord \gamma'$
+\end{quote}
+\end{description}
+ We briefly discuss the above definitions. 
+
+Sum of contexts is a key technical feature of our approach. 
+ Usually, in graded type systems, such sum is defined pointwise, that is, for each variable occurring in both sides, required to have the same type, the usage grades are summed. 
+
+%%Intuitively, a context models, for each resource, its amount required by some code, hence when combining subterms the sum of the amounts is required.
+%Here, the sum is still performed by-variable, but we have to take into account assumption grades as well. Assume to have $\CtxElem{\x}{\Rgr_1}{\rgr_1}{\tau}$ and $\CtxElem{\x}{\Rgr_2}{\rgr_2}{\tau}$ in the two contexts, respectively. In the first context, the assumption $\Rgr_1$ means that $\x$ can be used elsewhere with grade (at most) $\Rgr_1$.  When summing the contexts, $\x$ is used with grade $\rgr_2$, hence this amount should be subtracted from $\Rgr_1$. The same holds conversely. Altogether, $\x$ can still be used elsewhere with a grade which is the meet of the two residual assumptions. 
+%For a concrete example, consider the algebra of extended natural numbers. 
+%%Assuming to have $\CtxElem{\x}{3}{2}{\tau}$ and $\CtxElem{\x}{2}{3}{\tau}$ in the two contexts, respectively, we get $3-3=0$ and $2-2=0$, hence we have $\CtxElem{\x}{0}{5}{\PT}$ in the sum.  In \cref{ex:ex1} later we show an example of code where this situation arises. 
+%
+%Note that, in this way, the sum is undefined when, for some variable, the assumption in one context is not enough to cover the usage in the other. This is an additional source of partiality, besides the case in which the types in the two contexts are different. 
+%
+%The product of a grade with a context is defined as usual in graded type systems; note that assumption grades are not affected.
+%
+%In a more general type, usage grades and assumption grades can decrease and increase, respectively. For instance, considering affinity grades,
+%an expression of type $\Graded{\C}{0}{\omega}$ can be used where a usage grade 1 and no assumption grade are required: as a concrete example, an argument which is unique and can be used with no constraints can be safely passed to a method handling the parameter in an affine way and assuming nothing about it. 
+%
+% In a more general (weaker) context, resources can be added and/or their available usage grade can increase; on the other hand, assumption grades can dicrease. For instance, again considering affinity grades, an expression which can be typechecked assuming to have one copy of $\x$, and assumption $\infty$ (that is, no constraints on how $\x$ should be used elsewhere) can be typechecked as well if more than 1 copy of $\x$ is available, each one never used elsewhere). 
+
 Analogously to the resource-aware semantics, typechecking needs information from the class table, as modeled by the following functions:
 \begin{itemize}
 \item $\fields{\C}$ gives, for each class $\C$, the sequence $\Field{\tau_1}{{\grdec_1}}{\f_1} \ldots \Field{\tau_n}{{\grdec_n}}{\f_n}$ of its fields with their graded types
