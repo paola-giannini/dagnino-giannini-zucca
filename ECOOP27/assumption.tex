@@ -149,15 +149,15 @@ i\in 1..n\\
 \\[6ex]
 \bez
 \NamedRule{t-field-update}
-{\TypingVExp{\Gamma}{\gamma}{\ve}{\Graded{\tau_i}{\grdec_i}}}
-{\TypingExp{\Gamma}{\gamma,\CtxElemNarrow{\x}{\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}}}}{\FieldUpdate{\x}{\f_i}{\ve}}{\bullet}{\gamma''}}
+{\TypingVExp{\Gamma}{\gamma'}{\ve}{\Graded{\tau_i}{\grdec_i}}}
+{\TypingExp{\Gamma}{\gamma,\CtxElemNarrow{\x}{\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\_}{\_}}}}{\FieldUpdate{\x}{\f_i}{\ve}}{\bullet}{\gamma,\CtxElemNarrow{\x}{\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}}}}}
 {
 \Gamma(\x)=\C\\
 \fields{\C}=\Field{\tau_1}{{\grdec_1}}{\f_1} \ldots \Field{\tau_n}{{\grdec_n}}{\f_n}\ \Space i\in 1..n\\
-\gamma''\ctxsum\gamma\ctxord\gamma'
+\grdec_i=\GrDec{\Rgr_i}{\rgr_i}{\varphi}
 }
 \eez
-\\[4ex]
+\\[6ex]
 \bez
 \NamedRule{t-new}
 {\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\rgr\rmul\grdec_i}}\ \Space i\in 1..n}
