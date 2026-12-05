@@ -71,7 +71,7 @@ In rule \refToRule{free}, the denoted reference is removed from the memory. Fina
 
 \subsection{Type system}\label{sect:ext-typesystem}
 
-Grade decorations have the enriched shape $\GrDec{\Rgr}{\rgr}{\varphi}$, where $\Rgr$ is an \emph{assumption grade}\footnote{We use different metavariables for assumption grades as a help for the reader; however, both assumption and usage grades are just grades in the underlying grade algebra.}. 
+Grade decorations have the enriched shape \bez $\GrDec{\Rgr}{\rgr}{\FieldGrade{\f_1}{\Rgr_1}{\rgr_1}\ldots\FieldGrade{\f_n}{\Rgr_n}{\rgr_n}}$, where $\Rgr, \Rgr_1, \ldots, \Rgr_n$ are \emph{assumption grades}\eez\footnote{We use different metavariables for assumption grades as a help for the reader; however, both assumption and usage grades are just grades in the underlying grade algebra.}. 
 Assumption grades are a key novelty of our approach; we informally describe their meaning  by considering, again, the affinity algebra and the algebra of modifiers introduced in \cref{ex:alg}. 
 
 Assume to typecheck an expression $\e$ in a context where the variable $\x$ has assumption grade $\Rgr$. The meaning is that the expression $\e$ (the programmer) can safely assume that the reference denoted by $\x$ is used at most $\Rgr$ times/in $\Rgr$ mode  in an enclosing program context. The assumption decoration $\Rgr$ in the type of $\e$ expresses that an enclosing program context can safely assume that (the reference which is the result of) $\e$  is used at most $\Rgr$ times/in $\Rgr$ mode elsewhere. 
@@ -88,17 +88,17 @@ Operations on contexts are defined as before, apart that usage grades are replac
 \begin{description}
 \item[Sum]
 \begin{quote}
-$\Pair{\Rgr_1}{\rgr_1}\rsum\Pair{\Rgr_2}{\rgr_2}=\Pair{(\Rgr_1 \rsub \rgr_2) \rmeet (\Rgr_2 \rsub \rgr_1)}{(\rgr_1\rsum\rgr_2)}$
+$\PairGr{\Rgr_1}{\rgr_1}\rsum\PairGr{\Rgr_2}{\rgr_2}=\PairGr{(\Rgr_1 \rsub \rgr_2) \rmeet (\Rgr_2 \rsub \rgr_1)}{(\rgr_1\rsum\rgr_2)}$
 \end{quote}
 
 \item[Product]
 \begin{quote}
-$\sgr\rmul\Pair{\Rgr}{\rgr}=\Pair{\Rgr}{\sgr\rmul\rgr}$
+$\sgr\rmul\PairGr{\Rgr}{\rgr}=\PairGr{\Rgr}{\sgr\rmul\rgr}$
 \end{quote}
 
 \item[Subtyping]
 \begin{quote}
-$\Pair{\Rgr_1}{\rgr_1}\rord\Pair{\Rgr_2}{\rgr_2}$ if $\Rgr_2\rord\Rgr_1$ and $\rgr_1\rord\rgr_2$
+$\PairGr{\Rgr_1}{\rgr_1}\rord\PairGr{\Rgr_2}{\rgr_2}$ if $\Rgr_2\rord\Rgr_1$ and $\rgr_1\rord\rgr_2$
 \end{quote}
 \end{description}
 
@@ -107,10 +107,10 @@ $\Pair{\Rgr_1}{\rgr_1}\rord\Pair{\Rgr_2}{\rgr_2}$ if $\Rgr_2\rord\Rgr_1$ and $\r
  Sum of assumption/usage grades, and the resulting sum of contexts, are a key technical feature of our approach. 
 In graded type systems in literature, and in \cref{sect:typesystem}, such sum is defined pointwise, that is, for each variable occurring in both sides, the usage grades are summed. 
 %Intuitively, a context models, for each resource, its amount required by some code, hence when combining subterms the sum of the amounts is required.
-Here, the sum is still performed by-variable, but we have to take into account assumption grades as well. Suppose to have two occurrences of $\x$ with assumption/usage grades $\Pair{\Rgr_1}{\rgr_1}$ and $\Pair{\Rgr_2}{\rgr_2}$, respectively.
+Here, the sum is still performed by-variable, but we have to take into account assumption grades as well. Suppose to have two occurrences of $\x$ with assumption/usage grades $\PairGr{\Rgr_1}{\rgr_1}$ and $\PairGr{\Rgr_2}{\rgr_2}$, respectively.
 To get the combined usage, the usage grades are summed, as customary in graded type systems. Which will be the combined assumption?
 The first occurrence assumes that $\x$ can be used elsewhere with grade (at most) $\Rgr_1$.  Since $\x$ is used elsewhere (in the second occurrence) with grade $\rgr_2$, this amount should be subtracted from $\Rgr_1$. The same holds conversely. Altogether, $\x$ can still be used elsewhere with a grade which is the meet of the two residual assumptions. 
-For a concrete example, consider the algebra of extended natural numbers. Assuming to have two occurrences of $\x$ with assumption/usage grades $\Pair{3}{2}$ and $\Pair{2}{3}$, respectively.We get $3-3=0$ and $2-2=0$, hence we have assumption $0$ in the sum.  %In \cref{ex:ex1} later we show an example of code where this situation arises. 
+For a concrete example, consider the algebra of extended natural numbers. Assuming to have two occurrences of $\x$ with assumption/usage grades $\PairGr{3}{2}$ and $\PairGr{2}{3}$, respectively.We get $3-3=0$ and $2-2=0$, hence we have assumption $0$ in the sum.  %In \cref{ex:ex1} later we show an example of code where this situation arises. 
 
 Note that the sum is undefined when the assumption on one side is not enough to cover the usage in the other.
 
@@ -133,7 +133,8 @@ The extended typing rules are given in \cref{fig:ext-typing-exp}.
 \NamedRule{t-field-access}
 {}
 {
-\TypingExpNarrow{\Gamma}{\gamma,\CtxElemNarrow{\x}{\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}}}} 
+\TypingExpNarrow{\Gamma}{\gamma,\CtxElemNarrow{\x}{\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}}}
+} 
 {\FieldAccess{\x}{\f_i}}
 {\Graded{\tau_i}{\GrDec{\rgr\rmul\Sgr\rsum\Rgr\rmul(\rgr_i\rsum\Rgr_i)}{\rgr\rmul\sgr}{\varphi_i}}}{\gamma,\CtxElemNarrow{\x}{\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr'_i}{\rgr_i'}}}}
 }
@@ -141,18 +142,19 @@ The extended typing rules are given in \cref{fig:ext-typing-exp}.
 \Gamma(\x)=\C\\
 \fields{\C}=\Field{\tau_1}{\_}{\f_1} \ldots \Field{\tau_n}{\_}{\f_n}\\
 i\in 1..n\\
-\Pair{\Rgr'_i}{\rgr_i'}\rsum\Pair{\Sgr}{\sgr}\rord\Pair{\Rgr_i}{\rgr_i}\\
+\PairGr{\Rgr'_i}{\rgr_i'}\rsum\PairGr{\Sgr}{\sgr}\rord\PairGr{\Rgr_i}{\rgr_i}\\
 \fgrades{\tau_i}=\varphi_i
 }
 \eez
 \\[6ex]
 \bez
 \NamedRule{t-field-update}
-{\TypingVExp{\Gamma}{\gamma}{\ve}{\T}}
-{\TypingExp{\Gamma}{\gamma}{\FieldUpdate{\x}{\f_i}{\ve}}{\bullet}{}}
+{\TypingVExp{\Gamma}{\gamma}{\ve}{\Graded{\tau_i}{\grdec_i}}}
+{\TypingExp{\Gamma}{\gamma,\CtxElemNarrow{\x}{\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}}}}{\FieldUpdate{\x}{\f_i}{\ve}}{\bullet}{\gamma''}}
 {
 \Gamma(\x)=\C\\
-\fields{\C}=\Field{\tau_1}{\_}{\f_1} \ldots \Field{\tau_n}{\_}{\f_n}\Space i\in 1..n
+\fields{\C}=\Field{\tau_1}{{\grdec_1}}{\f_1} \ldots \Field{\tau_n}{{\grdec_n}}{\f_n}\ \Space i\in 1..n\\
+\gamma''\ctxsum\gamma\ctxord\gamma'
 }
 \eez
 \\[4ex]
@@ -166,7 +168,7 @@ i\in 1..n\\
 }
 }
 {
-\fields{\C}=\Field{\tau_1}{{\grdec_1}}{\f_1} \ldots \Field{\tau_n}{{\grdec_n}}{\f_n}\ \Space i\in 1..n\\
+\fields{\C}=\Field{\tau_1}{{\grdec_1}}{\f_1} \ldots \Field{\tau_n}{{\grdec_n}}{\f_n}\\
 \gamma'\ctxsum\gamma_1\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma\\
 \varphi=\FieldGrDec{\f_1}{\grdec_1},\ldots,\FieldGrDec{\f_n}{\grdec_n}
 }
