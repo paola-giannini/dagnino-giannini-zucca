@@ -329,6 +329,159 @@ Rule \refToRule{t-new} checks that the constructor arguments are as many as the 
 
 \EZComm{da completare}
 
+Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  The definitions of sum and weakening  on contexts of references are exactly as those on contexts of variables. 
+
+\begin{figure}
+\begin{math}
+\begin{array}{l}
+\NamedRule{t-ref}{}
+{ \TypingVal{\Sigma}{\CtxElem{\loc}{\grdec}}{\loc}{\Graded{\C}{\grdec}}}
+{\Sigma(\loc)=\C} 
+\\[3ex]
+\end{array}
+\end{math}
+\hrule 
+
+\begin{math}
+\begin{array}{l}
+\\
+\NamedRule{t-env}{
+\TypingVal{\Sigma}{\sigma_i}{\val_i}{\Graded{\tau_i}{\UGrDec{\rgr_i}{\_}}}\Space \forall i \in 1..n}
+{ \TypingEnv{\Sigma}{\sigma_1 \ctxsum \ldots \ctxsum\sigma_n}{\env}{\Gamma}{\gamma}}
+{ \env=\EnvElem{\x_1}{\rgr_1}{\val_1},\ldots,\EnvElem{\x_n}{\rgr_n}{\val_n}\\
+\Gamma= \CtxElem{\x_1}{\tau'_1},\ldots,\CtxElem{\x_n}{\tau'_n}\\
+  \gamma= \CtxElem{\x_1}{\rgr_1},\ldots,\CtxElem{\x_n}{\rgr_n}\\
+  \tau_i\leq\tau'_i\ \forall i\in 1..n
+}
+\\[5ex]
+\NamedRule{t-obj}{\TypingVal{\Sigma}{\sigma_i}{\val_i}{\Graded{\tau_i}{\UGrDec{\rgr\rmul\rgr_i}{\_}}}\Space \forall i \in 1..n}{
+\TypingObj{\Sigma}{\sigma_1 \ctxsum \ldots \ctxsum\sigma_n}{\Obj{\C}{\GradedValInd{\val}{1}{\rgr},\ldots,\GradedValInd{\val}{n}{\rgr}}}{\Graded{\C}{\rgr}}
+}
+{  
+\fields{\C}=\Field{(\tau'_1)}{{\rgr_1}}{\f_1} \ldots \Field{(\tau'_n)}{{\rgr_n}}{\f_n}\\
+  \tau_i\leq\tau'_i\ \forall i\in 1..n
+}
+
+\\[4ex]
+
+\NamedRule{t-mem}{
+\TypingObj{\Sigma}{\sigma_i}{\obj_i}{\Graded{\C_i}{\UGrDec{\rgr_i}{\_}}}\Space \forall i \in 1..n}
+{
+\TypingMem{\Sigma}{\sigma}{\mem}
+}{\mem=\MemElem{\loc_1}{\obj_1},\ldots,\MemElem{\loc_n}{\obj_n}\\
+\sigma\ctxsum\sigma_1\ctxsum\ldots\ctxsum\sigma_n\ctxord\CtxElem{\iota_1}{\rgr_1},\ldots,\CtxElem{\iota_n}{\rgr_n}
+}
+
+%\\[5ex]
+%\end{array}
+%\end{math}
+%\hrule 
+%
+%
+%\begin{math}
+%\begin{array}{l}
+%\\
+%\NamedRule{t-pure-conf}
+%{
+%\TypingExp{\Delta}{\ve}{\T}\BigSpace\TypingEnv{\Gamma}{\Sigma}{\env'}
+%}
+%{
+%\TypingConfPure{\Gamma}{\Sigma}{\ResGamma}{\VConf{\ve}{\env}}{\T}
+%}
+%{
+%\Delta\ctxsum\ResGamma\ctxord\Gamma\\
+%\env'=\Restrict{\env}{\dom{\Delta\ctxsum\ResGamma}}\\
+%
+%}
+%\\[5ex]
+%\NamedRule{t-pure-res}
+%{
+%\begin{array}{l}
+%\TypingVal{\Sigma_1}{\val}{\T'}\BigSpace
+%\TypingEnv{\Gamma}{\Sigma_2}{\env'}\BigSpace
+%\end{array}
+%}
+%{
+%\TypingConfPure{\Gamma}{\Sigma_1\ctxsum\Sigma_2}{\ResGamma}{\VConf{\val}{\env}}{\T}
+%}
+%{
+%\ResGamma\ctxord\Gamma\\
+%\env'=\Restrict{\env}{\dom{\ResGamma}}\\
+%\T'\subt\T
+%}
+%\\[5ex]
+%\NamedRule{t-conf}
+%{
+%\TypingExp{\Delta}{\e}{\T}\BigSpace
+%\TypingEnv{\Gamma}{\Sigma}{\env'}\BigSpace
+%\TypingMem{\Sigma}{\mem'}
+%}
+%{
+%\TypingConf{\Gamma}{\ResGamma}{\Conf{\e}{\env}{\mem}}{\T}
+%}
+%{
+%\Delta\ctxsum\ResGamma\ctxord\Gamma\\
+%\env'=\Restrict{\env}{\dom{\Delta\ctxsum\ResGamma}}\\
+%\mem'=\Restrict{\mem}{\dom{\Sigma}}
+%}
+%
+%\\[5ex]
+%
+%\NamedRule{t-res}
+%{
+%\TypingVal{\Sigma_1}{\val}{\T'}\BigSpace
+%\TypingEnv{\Gamma}{\Sigma_2}{\env'}\BigSpace
+%\TypingMem{\Sigma_1\ctxsum\Sigma_2}{\mem'}
+%}
+%{
+%\TypingConf{\Gamma}{\ResGamma}{\Conf{\val}{\env}{\mem}}{\T}
+%}
+%{
+%\ResGamma\ctxord\Gamma\\
+%\env'=\Restrict{\env}{\dom{\ResGamma}}\\
+%\T'\subt\T\\
+%\mem'=\Restrict{\mem}{\dom{\Sigma_1\ctxsum\Sigma_2}}
+%}
+
+\end{array}
+\end{math}
+
+\caption{Typing rules for auxiliary structures}\label{fig:typing-aux}
+\end{figure}
+% The typing judgment for values has shape $\TypingVal{\Sigma}{\val}{\T}$. The typing rules are analogous to those for value expressions, apart that they use a context of references. 
+%  
+%The typing judgment for environments has shape $\TypingEnv{\Gamma}{\Sigma}{\env}$. As shown in rule \mbox{\refToRule{t-env}}, $\Gamma$ is a context of variables which can be \emph{assigned} to the environment, in the sense that the variables and their usage grades are exactly those in the environment. On the other hand, $\Sigma$ is the context of references \emph{needed} for that, obtained by summing those needed, for each variable, to assign to its value a subtype of that in the context assigned to the environment. 
+%
+%
+%\begin{remark}\label{rem:checking}
+%It is important to note that rule \refToRule{t-env} shows the role of assumption grades. Indeed, given the variables in the environment, it may happen that a reference is shared by more than one. 
+%In this case, the assumption on the reference made by one variable should be satisfied by the sum of the usages from all the others. This is guaranteed in the rule by the fact that the sum is well-defined. For instance, given an environment $\env$ where $\x,\y,\z$ denote the same reference, we can safely assign to $\env$ a context where the assumption grade of $\x$ is $0$ only if the usage grades of both $\y$ and $\z$ are $0$. 
+%\end{remark}
+%
+%
+%
+%The typing judgment for object states has shape $\TypingObj{}{\obj}{\Graded{\C}{}{\rgr}}$. 
+%
+%In rule \refToRule{t-obj}, analogously to rule \refToRule{t-new}, the object has an arbitrary usage grade, and the usage grade of each argument should be this grade multiplied by that declared for the field. 
+%\EZComm{spiegare come mai deve essere invariante}
+%
+%
+%The typing judgment for memories has shape $\TypingMem{\Sigma}{\mem}$, where $\Sigma$ models the types required for references  by an external user.
+%For each reference in memory its associated object state should be well-typed.
+%Moreover, the types assigned to references in $\Sigma$ should be covered by those obtained from typechecking the memory (side condition).   
+%
+%
+%
+%In the last four rules, the context $\ResGamma$ represents an (arbitrary) external use of the resources. \EZComm{spiegare meglio; mi pare $\ResGamma$ serva solo nella prova, forse lo introdurrei dopo}
+%
+%Rules \refToRule{t-pure-conf} and \refToRule{t-pure-res} define the typing judgments for pure configurations and results, which have shape $\TypingConfPure{\Gamma}{\Sigma}{\ResGamma}{\VConf{\ve}{\env}}{\T}$ and $\TypingConfPure{\Gamma}{\Sigma}{\ResGamma}{\VConf{\val}{\env}}{\T}$, respectively. The two components of a pure configuration/result should be well-typed. However, for the environment, we only need to consider its restriction to the variables which are either in the (context needed to typecheck) source code, in the case of \refToRule{t-pure-conf}, or in the external context. Indeed, the remaining part of the environment is useless, and could be safely removed. \EZComm{spiegare meglio}
+%Then, the configuration/result is well-typed, with the type of its value expression/value, provided that the context extracted from the  restricted environment is enough to cover the resources needed by the source code, in the case of \refToRule{t-pure-conf}, and  the external context.
+%
+%Rules \refToRule{t-conf} and \refToRule{t-res} define the typing  judgments for configurations and results, which have shape $\TypingConf{\Gamma}{\ResGamma}{\conf}{\T}$ and 
+%$\TypingConf{\Gamma}{\ResGamma}{\vconf}{\T}$, respectively. 
+%These rules are analogous to those above, apart that there is an additional component, the memory. Analogously to the environment, for the memory as well we only need to consider a portion, notably only the \emph{observable} references. That is, those which are either denoted by a variable in the restricted environment, or, in the case of \refToRule{t-res}, in the (context needed to typecheck) the final value. Indeed, the remaining part of the memory is useless, and could be safely removed. \EZComm{spiegare meglio}
+
+
 \subsection{Examples} 
 
 \begin{example}
