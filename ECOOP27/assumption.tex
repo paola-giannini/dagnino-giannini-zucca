@@ -83,7 +83,7 @@ anything on (the result of) $\e$; for instance, $\e$ cannot initialize a variabl
 The meaning of field assumption grades is analogous.\EZComm{da espandere e migliorare}
 
 \bez
-Operations on grade contexts are defined as before, apart that usage grades are replaced by pairs of assumption and usage grades, which are combined as follows:
+Operations on grade contexts are defined as before, apart that usage grades are replaced by pairs of assumption and usage grades, which are combined as follows: Moreover, the extended typing rules use multiplication of a grade ith a pair, defined below
 
 \begin{description}
 \item[Sum]
@@ -93,7 +93,7 @@ $\PairGr{\Rgr_1}{\rgr_1}\rsum\PairGr{\Rgr_2}{\rgr_2}=\PairGr{(\Rgr_1 \rsub \rgr_
 
 \item[Product]
 \begin{quote}
-$\sgr\rmul\PairGr{\Rgr}{\rgr}=\PairGr{\Rgr}{\sgr\rmul\rgr}$
+$\sgr\rmul(\PairGr{\Rgr}{\rgr})=\PairGr{\sgr\rmul\Rgr}{\sgr\rmul\rgr}$
 \end{quote}
 
 \item[Subtyping]
@@ -124,7 +124,10 @@ The product of a grade with a context is defined as usual in graded type systems
 
 Information extracted from the class table is as before, apart that usage grades are replaced by pairs of assumption and usage grades. 
 
-The extended typing rules are given in \cref{fig:ext-typing-exp}. 
+\newcommand{\RT}{\T^\bullet}
+
+The extended typing judgment for expressions has shape 
+$\TypingExp{\Gamma}{\gamma}{\e}{\RT}{\gamma'}$, with $\produzioneinline{\RT}{\T\mid\bullet}$. The typing rules whch are added or modified are in \cref{fig:ext-typing-exp}; others are as before, apart that grade decorations have the extended shape. 
 
 \newcommand{\xPre}{\grdec_\x}
 \newcommand{\xPost}{\grdec'_\x}
@@ -167,7 +170,7 @@ The extended typing rules are given in \cref{fig:ext-typing-exp}.
 \yPre=\GrDec{\Sgr}{\sgr}{\varphi'}\\
 \xPost=\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}}\BigSpace
 \yPost=\GrDec{\Sgr'}{\sgr'}{\varphi'}\\
-\PairGr{\Sgr'}{\sgr'}\rsum\PairGr{(\Rgr\rsum\rgr) \rmul\Sgr_i}{(\Rgr\rsum\rgr) \rmul\sgr_i}
+\PairGr{\Sgr'}{\sgr'}\rsum(\Rgr\rsum\rgr)\rmul(\PairGr{ \Sgr_i}{\sgr_i})
 }
 \eez
 \\[7ex]
@@ -200,10 +203,10 @@ The extended typing rules are given in \cref{fig:ext-typing-exp}.
 \bez
 \NamedRule{t-let-seq}
 {
-\TypingExp{\Gamma}{\gamma}{\e}{\bullet}{\gamma'}\BigSpace\TypingExp{\Gamma}{\gamma'}{\e'}{\T}{\gamma''}
+\TypingExp{\Gamma}{\gamma}{\e}{\bullet}{\gamma'}\BigSpace\TypingExp{\Gamma}{\gamma'}{\e'}{\RT}{\gamma''}
 }
 {
-\TypingExp{\Gamma}{\gamma}{\Let{\x}{\e}{\e'}}{\T}{\gamma''}
+\TypingExp{\Gamma}{\gamma}{\Let{\x}{\e}{\e'}}{\RT}{\gamma''}
 }
 {}
 \eez
