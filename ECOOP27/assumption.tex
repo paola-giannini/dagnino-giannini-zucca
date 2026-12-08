@@ -83,7 +83,7 @@ anything on (the result of) $\e$; for instance, $\e$ cannot initialize a variabl
 The meaning of field assumption grades is analogous.\EZComm{da espandere e migliorare}
 
 \bez
-Operations on grade contexts are defined as before, apart that usage grades are replaced by pairs of assumption and usage grades, which are combined as follows: Moreover, the extended typing rules use multiplication of a grade ith a pair, defined below
+Operations on grade contexts are defined as before, apart that usage grades are replaced by pairs of assumption and usage grades, which are combined as follows: Moreover, the extended typing rules use multiplication of a grade with a pair, defined below
 
 \begin{description}
 \item[Sum]
@@ -129,10 +129,10 @@ Information extracted from the class table is as before, apart that usage grades
 The extended typing judgment for expressions has shape 
 $\TypingExp{\Gamma}{\gamma}{\e}{\RT}{\gamma'}$, with $\produzioneinline{\RT}{\T\mid\bullet}$. The typing rules whch are added or modified are in \cref{fig:ext-typing-exp}; others are as before, apart that grade decorations have the extended shape. 
 
-\newcommand{\xPre}{\grdec_\x}
-\newcommand{\xPost}{\grdec'_\x}
-\newcommand{\yPre}{\grdec_\y}
-\newcommand{\yPost}{\grdec'_\y}
+%\newcommand{\xPre}{\grdec_\x}
+%\newcommand{\xPost}{\grdec'_\x}
+%\newcommand{\yPre}{\grdec_\y}
+%\newcommand{\yPost}{\grdec'_\y}
 \begin{figure}
 \begin{small}
 \begin{math}
@@ -141,7 +141,7 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\RT}{\gamma'}$, with $\produzioneinline{\RT}{\T\
 \NamedRule{t-field-access}
 {}
 {
-\TypingExp{\Gamma}{\gamma,\CtxElem{\x}{\grdec_\x}} 
+\TypingExp{\Gamma}{\gamma,\CtxElem{\x}{\xPre}} 
 {\FieldAccess{\x}{\f_i}}
 {\Graded{\tau_i}{\GrDec{\rgr\rmul\Sgr\rsum\Rgr\rmul(\rgr_i\rsum\Rgr_i)}{\rgr\rmul\sgr}{\varphi_i}}}{\gamma,\CtxElem{\x}{\xPost}}
 }

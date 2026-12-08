@@ -250,17 +250,18 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}$, where $\gamma$ and $\gamma'$ mode
 \NamedRule{t-field-access}
 {}
 {
-\TypingExp{\Gamma}{\gamma,\CtxElem{\x}{\UGrDec{\rgr}{\varphi,\FieldGrDec{\f_i}{\rgr_i}}}} 
+\TypingExp{\Gamma}{\gamma,\CtxElem{\x}{\xPre}}
 {\FieldAccess{\x}{\f_i}}
-{\Graded{\tau_i}{\UGrDec{\rgr\rmul\sgr}{\varphi_i}}}{\gamma,\CtxElem{\x}{\UGrDec{\rgr}{\varphi,\FieldGrDec{\f_i}{\rgr_i'}}}}
-}
+{\Graded{\tau_i}{\UGrDec{\rgr\rmul\sgr}{\varphi_i}}}{\gamma,\CtxElem{\x}{\xPost}}}
 {
 \Gamma(\x)=\C\\
 \fields{\C}=\Field{\tau_1}{\_}{\f_1} \ldots \Field{\tau_n}{\_}{\f_n}\ \Space i\in 1..n\\
+\xPre=\UGrDec{\rgr}{\varphi,\FieldUGrade{\f_i}{\rgr_i}}\BigSpace
+\xPost=\UGrDec{\rgr}{\varphi,\FieldUGrade{\f_i}{\rgr_i'}}\\
 \rgr_i'\rsum\sgr\rord\rgr_i\\
 \fgrades{\tau_i}=\varphi_i
 }
-\\[6ex]
+\\[7ex]
 \bez
 \NamedRule{t-invk}
 {\TypingVExp{\Gamma}{\gamma_0}{\x}{\Graded{\C}{\grdec_0}}\BigSpace\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\grdec_i}}\ \Space i\in 1..n}
@@ -269,7 +270,8 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}$, where $\gamma$ and $\gamma'$ mode
 {\gamma\ctxsum\gamma''}}
 {
 \Gamma(\x)=\C\\
-\mtype{\C}{\m}=\mType{\tau_1\ldots\tau_n}{\grdec_0\ldots\grdec_n}{\T}{\grdec_0'\ldots\grdec_n'}\\
+\mtype{\C}{\m}=\mType{\tau'_1\ldots\tau'_n}{\grdec_0\ldots\grdec_n}{\T}{\grdec_0'\ldots\grdec_n'}\\
+\tau_i\leq\tau'_i\BigSpace\forall i\in 1..n\\
 \gamma''=\CtxElem{\x}{\grdec_0}\ctxSum\sum_{i\ s.t. \ve_i=\x_i}\CtxElem{\x_i}{\grdec'_i}\\
 \gamma''\ctxsum\gamma_0\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma'
 }
@@ -285,7 +287,8 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}$, where $\gamma$ and $\gamma'$ mode
 }
 }
 {
-\fields{\C}=\Field{\tau_1}{{\rgr_1}}{\f_1} \ldots \Field{\tau_n}{{\rgr_n}}{\f_n}\ \Space i\in 1..n\\
+\fields{\C}=\Field{(\tau'_1)}{{\rgr_1}}{\f_1} \ldots \Field{(\tau'_n)}{{\rgr_n}}{\f_n}\ \Space i\in 1..n\\
+\tau_i\leq\tau'_i\BigSpace\forall i\in 1..n\\
 \gamma'\ctxsum\gamma_1\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma\\
 \varphi=\FieldGrDec{\f_1}{\rgr_1}\ldots\FieldGrDec{\f_n}{\rgr_n}
 }
