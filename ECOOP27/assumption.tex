@@ -166,6 +166,7 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\RT}{\gamma'}$, with $\produzioneinline{\RT}{\T\
 {
 \Gamma(\x)=\C\\
 \fields{\C}=\Field{\tau_1}{{\PairGr{\Rgr_1}{\rgr_1}}}{\f_1} \ldots \Field{\tau_n}{{\PairGr{\Rgr_n}{\rgr_n}}}{\f_n}\ \Space i\in 1..n\\
+\Gamma(\y)\leq\tau_i\\
 \xPre=\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\_}{\_}}\BigSpace
 \yPre=\GrDec{\Sgr}{\sgr}{\varphi'}\\
 \xPost=\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}}\BigSpace
@@ -173,7 +174,7 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\RT}{\gamma'}$, with $\produzioneinline{\RT}{\T\
 \PairGr{\Sgr'}{\sgr'}\rsum(\Rgr\rsum\rgr)\rmul(\PairGr{ \Sgr_i}{\sgr_i})
 }
 \eez
-\\[7ex]
+\\[8ex]
 \bez
 \NamedRule{t-new}
 {\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\GrDec{\Rgr_i}{\rgr\rmul\rgr_i}{\varphi_i}}}\ \Space i\in 1..n}
@@ -184,7 +185,8 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\RT}{\gamma'}$, with $\produzioneinline{\RT}{\T\
 }
 }
 {
-\fields{\C}=\Field{\tau_1}{{\PairGr{\Rgr_1}{\rgr_1}}}{\f_1} \ldots \Field{\tau_n}{{\PairGr{\Rgr_n}{\rgr_n}}}{\f_n}\ \Space i\in 1..n\\
+\fields{\C}=\Field{(\tau'_1)}{{\PairGr{\Rgr_1}{\rgr_1}}}{\f_1} \ldots \Field{(\tau'_n)}{{\PairGr{\Rgr_n}{\rgr_n}}}{\f_n}\ \Space i\in 1..n\\
+\tau_i\leq\tau'_i\BigSpace\forall i\in 1..n\\
 \varphi_i=\fgrades{\tau_i}\\
 \gamma'\ctxsum\gamma_1\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma\\
 \varphi=\FieldGrDec{\f_1}{\PairGr{\Rgr_1}{\rgr_1}},\ldots,\FieldGrDec{\f_n}{\PairGr{\Rgr_n}{\rgr_n}}
