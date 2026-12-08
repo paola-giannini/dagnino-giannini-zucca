@@ -83,7 +83,7 @@ anything on (the result of) $\e$; for instance, $\e$ cannot initialize a variabl
 The meaning of field assumption grades is analogous.\EZComm{da espandere e migliorare}
 
 \bez
-Operations on contexts are defined as before, apart that usage grades are replaced by pairs of assumption and usage grades, which are combined as follows:
+Operations on grade contexts are defined as before, apart that usage grades are replaced by pairs of assumption and usage grades, which are combined as follows:
 
 \begin{description}
 \item[Sum]
@@ -125,6 +125,11 @@ The product of a grade with a context is defined as usual in graded type systems
 Information extracted from the class table is as before, apart that usage grades are replaced by pairs of assumption and usage grades. 
 
 The extended typing rules are given in \cref{fig:ext-typing-exp}. 
+
+\newcommand{\xPre}{\grdec_\x}
+\newcommand{\xPost}{\grdec'_\x}
+\newcommand{\yPre}{\grdec_\y}
+\newcommand{\yPost}{\grdec'_\y}
 \begin{figure}
 \begin{small}
 \begin{math}
@@ -133,34 +138,42 @@ The extended typing rules are given in \cref{fig:ext-typing-exp}.
 \NamedRule{t-field-access}
 {}
 {
-\TypingExpNarrow{\Gamma}{\gamma,\CtxElemNarrow{\x}{\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}}}
-} 
+\TypingExp{\Gamma}{\gamma,\CtxElem{\x}{\grdec_\x}} 
 {\FieldAccess{\x}{\f_i}}
-{\Graded{\tau_i}{\GrDec{\rgr\rmul\Sgr\rsum\Rgr\rmul(\rgr_i\rsum\Rgr_i)}{\rgr\rmul\sgr}{\varphi_i}}}{\gamma,\CtxElemNarrow{\x}{\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr'_i}{\rgr_i'}}}}
+{\Graded{\tau_i}{\GrDec{\rgr\rmul\Sgr\rsum\Rgr\rmul(\rgr_i\rsum\Rgr_i)}{\rgr\rmul\sgr}{\varphi_i}}}{\gamma,\CtxElem{\x}{\xPost}}
 }
 {
 \Gamma(\x)=\C\\
-\fields{\C}=\Field{\tau_1}{\_}{\f_1} \ldots \Field{\tau_n}{\_}{\f_n}\\
-i\in 1..n\\
+\fields{\C}=\Field{\tau_1}{\_}{\f_1} \ldots \Field{\tau_n}{\_}{\f_n}\Space i\in 1..n\\
+\grdec_\x=\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}}\\
+\grdec'_\x=\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr'_i}{\rgr_i'}}\\
 \PairGr{\Rgr'_i}{\rgr_i'}\rsum\PairGr{\Sgr}{\sgr}\rord\PairGr{\Rgr_i}{\rgr_i}\\
-\fgrades{\tau_i}=\varphi_i
+\varphi_i=\fgrades{\tau_i}
 }
 \eez
 \\[6ex]
+\mbox{\EZComm{non sono capace di scrivere una regola che includa anche il caso $\x=\y$}}
+\\
 \bez
 \NamedRule{t-field-update}
-{\TypingVExp{\Gamma}{\gamma'}{\ve}{\Graded{\tau_i}{\grdec_i}}}
-{\TypingExp{\Gamma}{\gamma,\CtxElemNarrow{\x}{\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\_}{\_}}}}{\FieldUpdate{\x}{\f_i}{\ve}}{\bullet}{\gamma,\CtxElemNarrow{\x}{\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}}}}}
+{
+%\TypingVExp{\Gamma}{\gamma'}{\ve}{\Graded{\tau_i}{\GrDec{}{}{}}}
+}
+{\TypingExp{\Gamma}{\gamma,\CtxElem{\x}{\xPre},\CtxElem{\y}{\yPre}}{\FieldUpdate{\x}{\f_i}{\y}}{\bullet}{\gamma,\CtxElem{\x}{\xPost}},\CtxElem{\y}{\yPost}}
 {
 \Gamma(\x)=\C\\
-\fields{\C}=\Field{\tau_1}{{\grdec_1}}{\f_1} \ldots \Field{\tau_n}{{\grdec_n}}{\f_n}\ \Space i\in 1..n\\
-\grdec_i=\GrDec{\Rgr_i}{\rgr_i}{\varphi}
+\fields{\C}=\Field{\tau_1}{{\PairGr{\Rgr_1}{\rgr_1}}}{\f_1} \ldots \Field{\tau_n}{{\PairGr{\Rgr_n}{\rgr_n}}}{\f_n}\ \Space i\in 1..n\\
+\xPre=\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\_}{\_}}\BigSpace
+\yPre=\GrDec{\Sgr}{\sgr}{\varphi'}\\
+\xPost=\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}}\BigSpace
+\yPost=\GrDec{\Sgr'}{\sgr'}{\varphi'}\\
+\PairGr{\Sgr'}{\sgr'}\rsum\PairGr{(\Rgr\rsum\rgr) \rmul\Sgr_i}{(\Rgr\rsum\rgr) \rmul\sgr_i}
 }
 \eez
-\\[6ex]
+\\[7ex]
 \bez
 \NamedRule{t-new}
-{\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\rgr\rmul\grdec_i}}\ \Space i\in 1..n}
+{\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\GrDec{\Rgr_i}{\rgr\rmul\rgr_i}{\varphi_i}}}\ \Space i\in 1..n}
 {\TypingExp{\Gamma}{\gamma}
 {\New{\C}{\ve_1,\ldots,\ve_n}}
 {\AUGraded{\C}{\rzero}{\rgr}{\varphi}}
@@ -168,9 +181,10 @@ i\in 1..n\\
 }
 }
 {
-\fields{\C}=\Field{\tau_1}{{\grdec_1}}{\f_1} \ldots \Field{\tau_n}{{\grdec_n}}{\f_n}\\
+\fields{\C}=\Field{\tau_1}{{\PairGr{\Rgr_1}{\rgr_1}}}{\f_1} \ldots \Field{\tau_n}{{\PairGr{\Rgr_n}{\rgr_n}}}{\f_n}\ \Space i\in 1..n\\
+\varphi_i=\fgrades{\tau_i}\\
 \gamma'\ctxsum\gamma_1\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma\\
-\varphi=\FieldGrDec{\f_1}{\grdec_1},\ldots,\FieldGrDec{\f_n}{\grdec_n}
+\varphi=\FieldGrDec{\f_1}{\PairGr{\Rgr_1}{\rgr_1}},\ldots,\FieldGrDec{\f_n}{\PairGr{\Rgr_n}{\rgr_n}}
 }
 \eez
 \\[5ex]
@@ -179,6 +193,17 @@ i\in 1..n\\
 {}
 {
 \TypingExp{\Gamma}{\gamma,\CtxElem{\x}{\GrDec{\rzero}{\_}{\_}}}{\Free{\x}}{\bullet}{\gamma}
+}
+{}
+\eez
+\\[5ex]
+\bez
+\NamedRule{t-let-seq}
+{
+\TypingExp{\Gamma}{\gamma}{\e}{\bullet}{\gamma'}\BigSpace\TypingExp{\Gamma}{\gamma'}{\e'}{\T}{\gamma''}
+}
+{
+\TypingExp{\Gamma}{\gamma}{\Let{\x}{\e}{\e'}}{\T}{\gamma''}
 }
 {}
 \eez

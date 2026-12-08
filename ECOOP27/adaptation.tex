@@ -57,8 +57,6 @@ Finally, as customary for a Java-like calculus, program execution needs informat
 \begin{itemize}
 \item $\fnames{\C}$ gives, for each class $\C$, the sequence $\f_1\ldots\f_n$ of the names of its fields,  assumed to be distinct
 \item $\mbody{\C}{\m}$ gives, for each method $\m$ of class $\C$, the pair $\Pair{\xs}{\e}$ consisting of the sequence of its parameters, assumed to be distinct, and the body
-%\item  $\mtype{\C}{\m}$ gives, for each method $\m$ of class $\C$, the tuple $\mType{\Rgr}{\rgr}{\T_1\ldots\T_n}{\T}$ consisting of the grades of the $\this$ parameter, the parameter types and the return type 
-%\item $\subt$ is the subtyping relation, being, on class names, the reflexive and transitive closure of the $\aux{extends}$ relation. 
 \end{itemize}
 The (standard) definitions are omitted.\EZComm{o in Appendice?}
 
@@ -188,7 +186,7 @@ Then, for each $i\in 1..n$, the meaning of $\rgr_i$ is analogous to that of the 
 The typing rules use the following operations on grade contexts.
 \begin{description}
 
-\item[Sum] The context $\gamma\ctxsum\gamma'$ is defined by:
+\item[Sum] The grade context $\gamma\ctxsum\gamma'$ is defined by:
 \begin{quote}
 $\gamma\ctxsum\emptyset=\gamma$\\
  $(\CtxElem{\x}{\UGrDec{\rgr_1}{\varphi}}, \gamma_1) \ctxsum(\CtxElem{\x}{\UGrDec{\rgr_2}{\varphi}}, \gamma_2) = \CtxElem{\x}{\UGrDec{(\rgr_1\rsum\rgr_2)}{\varphi}},(\gamma_1\ctxsum\gamma_2)$
@@ -196,11 +194,8 @@ $\gamma\ctxsum\emptyset=\gamma$\\
 $(\CtxElem{\x}{\grdec}, \Gamma_1)\ctxsum\Gamma_2=\CtxElem{\x}{\grdec},(\Gamma_1\ctxsum\Gamma_2)$ if $\x\not\in\dom{\Gamma_2}$
 \end{quote}
 
-\item[Product] The context $\rgr\rmul\gamma$ is defined by:
-\begin{quote}
-$\rgr\ctxmul\emptyset=\emptyset$\\
-$\rgr\ctxmul(\CtxElem{\x}{\UGrDec{\sgr}{\varphi}},\gamma)=\CtxElem{\x}{\UGrDec{\rgr\rmul\sgr}{\varphi}},(\rgr\ctxmul\gamma)$
-\end{quote}
+%\item[Product] The grade decoration $\sgr\rmul(\UGrDec{\rgr}{\varphi})$ is defined as 
+%$\UGrDec{(\sgr\rmul\rgr)}{\varphi}$
 
 %\item[Subtyping] The relation $\T\subt\T'$ is defined by:
 %\begin{quote}
@@ -220,28 +215,17 @@ $\FieldGrDec{\f_1}{\rgr_1}\ldots\FieldGrDec{\f_n}{\rgr_n}\rord\FieldGrDec{\f_1}{
  We briefly discuss the above definitions. \EZComm{da fare}
  \eez
 
-%Sum of contexts is a key technical feature of our approach. 
-% Usually, in graded type systems, such sum is defined pointwise, that is, for each variable occurring in both sides, required to have the same type, the usage grades are summed. 
-
-%%Intuitively, a context models, for each resource, its amount required by some code, hence when combining subterms the sum of the amounts is required.
-%Here, the sum is still performed by-variable, but we have to take into account assumption grades as well. Assume to have $\CtxElem{\x}{\Rgr_1}{\rgr_1}{\tau}$ and $\CtxElem{\x}{\Rgr_2}{\rgr_2}{\tau}$ in the two contexts, respectively. In the first context, the assumption $\Rgr_1$ means that $\x$ can be used elsewhere with grade (at most) $\Rgr_1$.  When summing the contexts, $\x$ is used with grade $\rgr_2$, hence this amount should be subtracted from $\Rgr_1$. The same holds conversely. Altogether, $\x$ can still be used elsewhere with a grade which is the meet of the two residual assumptions. 
-%For a concrete example, consider the algebra of extended natural numbers. 
-%%Assuming to have $\CtxElem{\x}{3}{2}{\tau}$ and $\CtxElem{\x}{2}{3}{\tau}$ in the two contexts, respectively, we get $3-3=0$ and $2-2=0$, hence we have $\CtxElem{\x}{0}{5}{\PT}$ in the sum.  In \cref{ex:ex1} later we show an example of code where this situation arises. 
-%
-%Note that, in this way, the sum is undefined when, for some variable, the assumption in one context is not enough to cover the usage in the other. This is an additional source of partiality, besides the case in which the types in the two contexts are different. 
-%
-%The product of a grade with a context is defined as usual in graded type systems; note that assumption grades are not affected.
-%
-%In a more general type, usage grades and assumption grades can decrease and increase, respectively. For instance, considering affinity grades,
-%an expression of type $\Graded{\C}{0}{\omega}$ can be used where a usage grade 1 and no assumption grade are required: as a concrete example, an argument which is unique and can be used with no constraints can be safely passed to a method handling the parameter in an affine way and assuming nothing about it. 
-%
-% In a more general (weaker) context, resources can be added and/or their available usage grade can increase; on the other hand, assumption grades can dicrease. For instance, again considering affinity grades, an expression which can be typechecked assuming to have one copy of $\x$, and assumption $\infty$ (that is, no constraints on how $\x$ should be used elsewhere) can be typechecked as well if more than 1 copy of $\x$ is available, each one never used elsewhere). 
-
 Analogously to the resource-aware semantics, typechecking needs information from the class table, as modeled by the following functions:
 \begin{itemize}
-\item $\fields{\C}$ gives, for each class $\C$, the sequence $\Field{\tau_1}{{\grdec_1}}{\f_1} \ldots \Field{\tau_n}{{\grdec_n}}{\f_n}$ of its fields with their graded types
-\item $\fgrades{\C}$ gives, for each class $\C$, its field grades, that is, $\fgrades{\C}={\FieldGrDec{\f_1}{\grdec_1}\ldots\FieldGrDec{\f_n}{\grdec_n}}$ if $\fields{\C}=\Field{\tau_1}{{\grdec_1}}{\f_1} \ldots \Field{\tau_n}{{\grdec_n}}{\f_n}$
-\item  $\mtype{\C}{\m}$ gives, for each method $\m$ of class $\C$, the tuple \EZComm{da completare}
+\item $\fields{\C}$ gives, for each class $\C$, the sequence $\Field{\tau_1}{{\rgr_1}}{\f_1} \ldots \Field{\tau_n}{{\rgr_n}}{\f_n}$ of its fields with their types and usage grades
+\item $\fgrades{\C}$ gives, for each class $\C$, its field grades, that is, $\fgrades{\C}={\FieldGrDec{\f_1}{\rgr_1}\ldots\FieldGrDec{\f_n}{\rgr_n}}$ if $\fields{\C}=\Field{\tau_1}{{\rgr_1}}{\f_1} \ldots \Field{\tau_n}{{\rgr_n}}{\f_n}$
+\item  \bez
+$\mtype{\C}{\m}$ gives, for each method $\m$ of class $\C$, the tuple 
+\begin{quote}
+$\mType{\tau_1\ldots\tau_n}{\grdec_0\ldots\grdec_n}{\T}{\grdec_0'\ldots\grdec_n'}$
+\end{quote}
+ consisting of the (non-graded) types of the parameters, their grade decorations, including that for the implicit parameter $\this$, required before method's execution, the type of the result, and the grade decorations after method's execution
+\eez
 \item $\subt$ is the subtyping relation, being, on class names, the reflexive and transitive closure of the $\aux{extends}$ relation. 
 \end{itemize}
 The (standard) definitions are omitted.\EZComm{o in Appendice?}
@@ -295,7 +279,7 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}$, where $\gamma$ and $\gamma'$ mode
 \\[7ex]
 \bez
 \NamedRule{t-new}
-{\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\rgr\rmul\grdec_i}}\ \Space i\in 1..n}
+{\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\UGrDec{\rgr\rmul\rgr_i}{\_}}}\ \Space i\in 1..n}
 {\TypingExp{\Gamma}{\gamma}
 {\New{\C}{\ve_1,\ldots,\ve_n}}
 {\UGraded{\C}{\rgr}{\varphi}}
@@ -303,9 +287,9 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}$, where $\gamma$ and $\gamma'$ mode
 }
 }
 {
-\fields{\C}=\Field{\tau_1}{{\grdec_1}}{\f_1} \ldots \Field{\tau_n}{{\grdec_n}}{\f_n}\ \Space i\in 1..n\\
+\fields{\C}=\Field{\tau_1}{{\rgr_1}}{\f_1} \ldots \Field{\tau_n}{{\rgr_n}}{\f_n}\ \Space i\in 1..n\\
 \gamma'\ctxsum\gamma_1\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma\\
-\varphi=\FieldGrDec{\f_1}{\grdec_1},\ldots,\FieldGrDec{\f_n}{\grdec_n}
+\varphi=\FieldGrDec{\f_1}{\rgr_1}\ldots\FieldGrDec{\f_n}{\rgr_n}
 }
 \eez
 \\[5ex]
@@ -345,6 +329,18 @@ Rule \refToRule{t-new} checks that the constructor arguments are as many as the 
 \EZComm{da completare}
 
 \subsection{Examples} 
+
+\begin{example}
+Consider the grade algebra of extended natural numbers and the following classes.
+
+\begin{lstlisting}
+class A {}
+class B { A$^2$ f;}
+class C { B$^2$ f; }
+\end{lstlisting}
+\end{example}
+
+
  
 
 
