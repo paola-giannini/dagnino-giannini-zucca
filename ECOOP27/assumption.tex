@@ -34,7 +34,7 @@ The new constructs are handled by the rules in \cref{fig:ext-semantics}.
 \begin{small}
 \begin{math}
 \begin{array}{l}
-\bez
+
 \NamedRule{field-update}{ 
 \RedVal{\ve}{\env}{\rgr}{\val}{\env'}
 }
@@ -42,7 +42,7 @@ The new constructs are handled by the rules in \cref{fig:ext-semantics}.
 {\EnvElem{\x}{\_}{\loc}\in\env\\
   \fnames{\C}=\f_1\ldots\f_n\Space    k\in 1..n\\ 
 }
-\eez
+
 \\[3ex]
 \NamedRule{free}{}
 {\Red{\Free{\x}}{\env}{\mem,\MemElem{\loc}{\obj}}{\bullet}{\bullet}{\env}{\mem}}
@@ -62,16 +62,16 @@ The new constructs are handled by the rules in \cref{fig:ext-semantics}.
 
 In rules \refToRule{field-update} and \refToRule{free} the receiver should denote a reference in the current memory. If the reference is \emph{dangling}, that is, undefined in the current memory, then reduction is stuck. 
 
-\bez
+
 Rule \refToRule{field-update} checks that the the object state has as many fields as those of the object's class, including one with the specified name (second side condition). 
 The field of the object state is updated with the value of the second argument.
 
 In rule \refToRule{free}, the denoted reference is removed from the memory. Finally, rule \refToRule{let-seq} is analogous to rule \refToRule{let}, apart that there is no value passing. 
-\eez
+
 
 \subsection{Type system}\label{sect:ext-typesystem}
 
-Grade decorations have the enriched shape \bez $\GrDec{\Rgr}{\rgr}{\FieldGrade{\f_1}{\Rgr_1}{\rgr_1}\ldots\FieldGrade{\f_n}{\Rgr_n}{\rgr_n}}$, where $\Rgr, \Rgr_1, \ldots, \Rgr_n$ are \emph{assumption grades}\eez\footnote{We use different metavariables for assumption grades as a help for the reader; however, both assumption and usage grades are just grades in the underlying grade algebra.}. 
+Grade decorations have the enriched shape  $\GrDec{\Rgr}{\rgr}{\FieldGrade{\f_1}{\Rgr_1}{\rgr_1}\ldots\FieldGrade{\f_n}{\Rgr_n}{\rgr_n}}$, where $\Rgr, \Rgr_1, \ldots, \Rgr_n$ are \emph{assumption grades}\footnote{We use different metavariables for assumption grades as a help for the reader; however, both assumption and usage grades are just grades in the underlying grade algebra.}. 
 Assumption grades are a key novelty of our approach; we informally describe their meaning  by considering, again, the affinity algebra and the algebra of modifiers introduced in \cref{ex:alg}. 
 
 Assume to typecheck an expression $\e$ in a context where the variable $\x$ has assumption grade $\Rgr$. The meaning is that the expression $\e$ (the programmer) can safely assume that the reference denoted by $\x$ is used at most $\Rgr$ times/in $\Rgr$ mode  in an enclosing program context. The assumption decoration $\Rgr$ in the type of $\e$ expresses that an enclosing program context can safely assume that (the reference which is the result of) $\e$  is used at most $\Rgr$ times/in $\Rgr$ mode elsewhere. 
@@ -83,7 +83,7 @@ anything on (the result of) $\e$; for instance, $\e$ cannot initialize a variabl
 The meaning of field assumption grades is analogous.\EZComm{da espandere e migliorare}
 
 \bez
-Operations on grade contexts are defined as before, apart that usage grades are replaced by pairs of assumption and usage grades, which are combined as follows: Moreover, the extended typing rules use multiplication of a grade with a pair, defined below
+Sum of contexts, subtyping, and weakening are defined as before, apart that usage grades are replaced by pairs of assumption and usage grades, which are combined as shown below. Moreover, the extended typing rules use multiplication of a grade with a pair, defined below as well.
 
 \begin{description}
 \item[Sum]
@@ -91,18 +91,18 @@ Operations on grade contexts are defined as before, apart that usage grades are 
 $\PairGr{\Rgr_1}{\rgr_1}\rsum\PairGr{\Rgr_2}{\rgr_2}=\PairGr{(\Rgr_1 \rsub \rgr_2) \rmeet (\Rgr_2 \rsub \rgr_1)}{(\rgr_1\rsum\rgr_2)}$
 \end{quote}
 
+\item[Subtyping]
+\begin{quote}
+$\PairGr{\Rgr_1}{\rgr_1}\rord\PairGr{\Rgr_2}{\rgr_2}$ if $\Rgr_2\rord\Rgr_1$ and $\rgr_1\rord\rgr_2$
+\end{quote}
+
 \item[Product]
 \begin{quote}
 $\sgr\rmul(\PairGr{\Rgr}{\rgr})=\PairGr{\sgr\rmul\Rgr}{\sgr\rmul\rgr}$
 \end{quote}
 
-\item[Subtyping]
-\begin{quote}
-$\PairGr{\Rgr_1}{\rgr_1}\rord\PairGr{\Rgr_2}{\rgr_2}$ if $\Rgr_2\rord\Rgr_1$ and $\rgr_1\rord\rgr_2$
-\end{quote}
 \end{description}
-
-%We briefly discuss the above definitions. 
+\eez
 
  Sum of assumption/usage grades, and the resulting sum of contexts, are a key technical feature of our approach. 
 In graded type systems in literature, and in \cref{sect:typesystem}, such sum is defined pointwise, that is, for each variable occurring in both sides, the usage grades are summed. 
@@ -120,7 +120,7 @@ The product of a grade with a context is defined as usual in graded type systems
 %an expression of type $\Graded{\C}{0}{\omega}$ can be used where a usage grade 1 and no assumption grade are required: as a concrete example, an argument which is unique and can be used with no constraints can be safely passed to a method handling the parameter in an affine way and assuming nothing about it. 
 
  In a more general (weaker) context, resources can be added and/or their available usage grade can increase; on the other hand, assumption grades can dicrease. For instance, again considering affinity grades, an expression which can be typechecked assuming to have one copy of $\x$, and assumption $\infty$ (that is, no constraints on how $\x$ should be used elsewhere) can be typechecked as well if more than 1 copy of $\x$ is available, each one never used elsewhere). 
-\eez
+
 
 Information extracted from the class table is as before, apart that usage grades are replaced by pairs of assumption and usage grades. 
 
@@ -137,7 +137,7 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\RT}{\gamma'}$, with $\produzioneinline{\RT}{\T\
 \begin{small}
 \begin{math}
 \begin{array}{l}
-\bez
+
 \NamedRule{t-field-access}
 {}
 {
@@ -153,11 +153,11 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\RT}{\gamma'}$, with $\produzioneinline{\RT}{\T\
 \PairGr{\Rgr'_i}{\rgr_i'}\rsum\PairGr{\Sgr}{\sgr}\rord\PairGr{\Rgr_i}{\rgr_i}\\
 \varphi_i=\fgrades{\tau_i}
 }
-\eez
+
 \\[6ex]
 \mbox{\EZComm{non sono capace di scrivere una regola che includa anche il caso $\x=\y$}}
 \\
-\bez
+
 \NamedRule{t-field-update}
 {
 %\TypingVExp{\Gamma}{\gamma'}{\ve}{\Graded{\tau_i}{\GrDec{}{}{}}}
@@ -173,9 +173,9 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\RT}{\gamma'}$, with $\produzioneinline{\RT}{\T\
 \yPost=\GrDec{\Sgr'}{\sgr'}{\varphi'}\\
 \PairGr{\Sgr'}{\sgr'}\rsum(\Rgr\rsum\rgr)\rmul(\PairGr{ \Rgr_i}{\rgr_i})\rord\PairGr{\Sgr}{\sgr}
 }
-\eez
+
 \\[8ex]
-\bez
+
 \NamedRule{t-new}
 {\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\GrDec{\Rgr_i}{\rgr\rmul\rgr_i}{\varphi_i}}}\ \Space i\in 1..n}
 {\TypingExp{\Gamma}{\gamma}
@@ -186,23 +186,23 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\RT}{\gamma'}$, with $\produzioneinline{\RT}{\T\
 }
 {
 \fields{\C}=\Field{(\tau'_1)}{{\PairGr{\Rgr_1}{\rgr_1}}}{\f_1} \ldots \Field{(\tau'_n)}{{\PairGr{\Rgr_n}{\rgr_n}}}{\f_n}\ \Space i\in 1..n\\
-\tau_i\leq\tau'_i\BigSpace\forall i\in 1..n\\
+\tau_i\leq\tau'_i\BigSpace\rgr'_i\rord\rgr_i\BigSpace\forall i\in 1..n\\
 \varphi_i=\fgrades{\tau_i}\\
 \gamma'\ctxsum\gamma_1\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma\\
 \varphi=\FieldGrDec{\f_1}{\PairGr{\Rgr_1}{\rgr_1}},\ldots,\FieldGrDec{\f_n}{\PairGr{\Rgr_n}{\rgr_n}}
 }
-\eez
+
 \\[5ex]
-\bez
+
 \NamedRule{t-free}
 {}
 {
 \TypingExp{\Gamma}{\gamma,\CtxElem{\x}{\GrDec{\rzero}{\_}{\_}}}{\Free{\x}}{\bullet}{\gamma}
 }
 {}
-\eez
+
 \\[5ex]
-\bez
+
 \NamedRule{t-let-seq}
 {
 \TypingExp{\Gamma}{\gamma}{\e}{\bullet}{\gamma'}\BigSpace\TypingExp{\Gamma}{\gamma'}{\e'}{\RT}{\gamma''}
@@ -211,7 +211,7 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\RT}{\gamma'}$, with $\produzioneinline{\RT}{\T\
 \TypingExp{\Gamma}{\gamma}{\Let{\x}{\e}{\e'}}{\RT}{\gamma''}
 }
 {}
-\eez
+
 \end{array}
 \end{math}
 \end{small}
