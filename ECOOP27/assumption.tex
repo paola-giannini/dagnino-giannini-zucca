@@ -155,29 +155,29 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\RT}{\gamma'}$, with $\produzioneinline{\RT}{\T\
 }
 
 \\[6ex]
-\mbox{\EZComm{non sono capace di scrivere una regola che includa anche il caso $\x=\y$}}
-\\
-
+\bez
 \NamedRule{t-field-update}
 {
-%\TypingVExp{\Gamma}{\gamma'}{\ve}{\Graded{\tau_i}{\GrDec{}{}{}}}
+\TypingVExp{\Gamma}{\gamma_\ve}{\ve}{\Graded{\tau_i}{(\Rgr\rsum\rgr)\rmul\GrDec{\Rgr_i}{\rgr_i}{\varphi_i}}}
 }
-{\TypingExp{\Gamma}{\gamma,\CtxElem{\x}{\xPre},\CtxElem{\y}{\yPre}}{\FieldUpdate{\x}{\f_i}{\y}}{\bullet}{\gamma,\CtxElem{\x}{\xPost}},\CtxElem{\y}{\yPost}}
+{\TypingExp{\Gamma}{\gamma}{\FieldUpdate{\x}{\f_i}{\ve}}{\bullet}{\gamma'}}
 {
 \Gamma(\x)=\C\\
-\fields{\C}=\Field{\tau_1}{{\PairGr{\Rgr_1}{\rgr_1}}}{\f_1} \ldots \Field{\tau_n}{{\PairGr{\Rgr_n}{\rgr_n}}}{\f_n}\ \Space i\in 1..n\\
-\Gamma(\y)\leq\tau_i\\
-\xPre=\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\_}{\_}}\BigSpace
-\yPre=\GrDec{\Sgr}{\sgr}{\varphi'}\\
-\xPost=\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}}\BigSpace
-\yPost=\GrDec{\Sgr'}{\sgr'}{\varphi'}\\
-\PairGr{\Sgr'}{\sgr'}\rsum(\Rgr\rsum\rgr)\rmul(\PairGr{ \Rgr_i}{\rgr_i})\rord\PairGr{\Sgr}{\sgr}
+\fields{\C}=\Field{(\tau'_1) }{{\PairGr{\Rgr'_1}{\rgr'_1}}}{\f_1} \ldots \Field{(\tau'_n) }{{\PairGr{\Rgr'_n}{\rgr'_n}}}{\f_n}\ \Space i\in 1..n\\
+\tau_i\leq\tau'_i\BigSpace\Rgr_i\rord\Rgr'_i\BigSpace\rgr'_i\rord\rgr_i\\
+\gamma'(\x)=\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}}\\
+%\xPre=\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\_}{\_}}%\BigSpace\yPre=\GrDec{\Sgr}{\sgr}{\varphi'}
+%\\
+%\xPost=\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}}%\BigSpace\yPost=\GrDec{\Sgr'}{\sgr'}{\varphi'}
+%\\
+%\PairGr{\Sgr'}{\sgr'}\rsum(\Rgr\rsum\rgr)\rmul(\PairGr{ \Rgr_i}{\rgr_i})\rord\PairGr{\Sgr}{\sgr}\\
+\gamma'\ctxsum\gamma_\ve\ctxord\gamma
 }
-
+\eez
 \\[8ex]
-
+\bez
 \NamedRule{t-new}
-{\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\GrDec{\Rgr_i}{\rgr\rmul\rgr_i}{\varphi_i}}}\ \Space i\in 1..n}
+{\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\GrDec{\Rgr_i}{\rgr\rmul\rgr_i}{\varphi_i}}}}
 {\TypingExp{\Gamma}{\gamma}
 {\New{\C}{\ve_1,\ldots,\ve_n}}
 {\AUGraded{\C}{\rzero}{\rgr}{\varphi}}
@@ -185,13 +185,13 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\RT}{\gamma'}$, with $\produzioneinline{\RT}{\T\
 }
 }
 {
-\fields{\C}=\Field{(\tau'_1)}{{\PairGr{\Rgr_1}{\rgr_1}}}{\f_1} \ldots \Field{(\tau'_n)}{{\PairGr{\Rgr_n}{\rgr_n}}}{\f_n}\ \Space i\in 1..n\\
-\tau_i\leq\tau'_i\BigSpace\rgr'_i\rord\rgr_i\BigSpace\forall i\in 1..n\\
-\varphi_i=\fgrades{\tau_i}\\
+\fields{\C}=\Field{(\tau'_1) }{{\PairGr{\Rgr'_1}{\rgr'_1}}}{\f_1} \ldots \Field{(\tau'_n) }{{\PairGr{\Rgr'_n}{\rgr'_n}}}{\f_n}\ \Space i\in 1..n\\
+\tau_i\leq\tau'_i\BigSpace\Rgr_i\rord\Rgr'_i\BigSpace\rgr'_i\rord\rgr_i\BigSpace\forall i\in 1..n\\
+\varphi_i=\fgrades{\tau'_i}\\
 \gamma'\ctxsum\gamma_1\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma\\
-\varphi=\FieldGrDec{\f_1}{\PairGr{\Rgr_1}{\rgr_1}},\ldots,\FieldGrDec{\f_n}{\PairGr{\Rgr_n}{\rgr_n}}
+\varphi=\fgrades{\C}=\FieldGrDec{\f_1}{\PairGr{\Rgr_1}{\rgr_1}},\ldots,\FieldGrDec{\f_n}{\PairGr{\Rgr_n}{\rgr_n}}
 }
-
+\eez
 \\[5ex]
 
 \NamedRule{t-free}
