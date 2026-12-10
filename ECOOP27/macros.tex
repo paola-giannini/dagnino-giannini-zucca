@@ -179,7 +179,7 @@
 \newcommand{\TypingObj}[4]{#1;#2\vdash#3:#4}
 \newcommand{\TypingMem}[3]{#1\vdash_{#2}#3\, \diamond}
 \newcommand{\TypingPureConf}[7]{#1;#2;#3;#4\sststile{#5}{}#6:#7} 
-\newcommand{\TypingConf}[4]{#1\sststile{#2}{}#3:#4}
+\newcommand{\TypingConf}[7]{#1;#2;#3;#4\vdash #5:#6\Rightarrow #7} 
 \newcommand{\typeof}[2]{\aux{type}_{#1}(#2)}
 \newcommand{\ResGamma}{\theta}
 \newcommand{\Restrict}[2]{{#1}_{\mid#2}}
