@@ -404,9 +404,9 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  The d
 {
 \TypingPureConf{\Gamma}{\Sigma}{\gamma}{\sigma}{\ResGamma}{\VConf{\ve}{\env}}{\T}
 }
-{
-%\Delta\ctxsum\ResGamma\ctxord\Gamma\\
-\env'=\Restrict{\env}{\dom{\Delta\ctxsum\ResGamma}}\\
+{\ResGamma\ctxsum\gamma\rord\gamma'\\
+\Delta\ctxsum\ResGamma\ctxord\Gamma\\
+%\env'=\Restrict{\env}{\dom{\Delta\ctxsum\ResGamma}}\\
 }
 \eez
 \\[5ex]
