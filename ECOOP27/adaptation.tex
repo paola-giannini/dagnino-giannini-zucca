@@ -399,13 +399,13 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  The d
 \bez
 \NamedRule{t-pure-conf}
 {
-\TypingVExp{\Delta}{\gamma}{\ve}{\T}\BigSpace\TypingEnv{\Sigma}{\sigma}{\env'}{\Gamma}{\gamma'}
+\TypingVExp{\Gamma}{\gamma}{\ve}{\T}\BigSpace\TypingEnv{\Sigma}{\sigma}{\env'}{\Gamma}{\gamma'}
 }
 {
 \TypingPureConf{\Gamma}{\Sigma}{\gamma}{\sigma}{\ResGamma}{\VConf{\ve}{\env}}{\T}
 }
 {
-\Delta\ctxsum\ResGamma\ctxord\Gamma\\
+%\Delta\ctxsum\ResGamma\ctxord\Gamma\\
 \env'=\Restrict{\env}{\dom{\Delta\ctxsum\ResGamma}}\\
 }
 \eez
