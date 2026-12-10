@@ -358,14 +358,14 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  The d
 \bez
 \NamedRule{t-env}{
 \TypingVal{\Sigma}{\sigma_i}{\val_i}{\Graded{\tau_i}{\UGrDec{\rgr_i}{\varphi_i}}\Space \forall i \in 1..n}}
-{ \TypingEnv{\Sigma}{\sigma_1 \ctxsum \ldots \ctxsum\sigma_n}{\env}{\Gamma}{\gamma}}
-{ \env=\EnvElem{\x_1}{\rgr_1}{\val_1},\ldots,\EnvElem{\x_n}{\rgr_n}{\val_n}\\
-\Gamma= \CtxElem{\x_1}{\tau'_1},\ldots,\CtxElem{\x_n}{\tau'_n}\\
-  \gamma= \CtxElem{\x_1}{\grdec_1},\ldots,\CtxElem{\x_n}{\grdec_n}\\
+{ \TypingEnv{\Sigma}{\sigma_1 \ctxsum \ldots \ctxsum\sigma_n}{\env}{\CtxElem{\x_1}{\tau'_1},\ldots,\CtxElem{\x_n}{\tau'_n}}{\gamma}}
+{ 
+\env=\EnvElem{\x_1}{\rgr_1}{\val_1},\ldots,\EnvElem{\x_n}{\rgr_n}{\val_n}\\
+\gamma= \CtxElem{\x_1}{\grdec_1},\ldots,\CtxElem{\x_n}{\grdec_n}\\
   \Graded{\tau_i}{\UGrDec{\rgr_i}{\varphi_i}}\rord\Graded{(\tau'_i)}{\grdec_i}\ \forall i\in 1..n\\
 }
 \eez
-\\[7ex]
+\\6ex]
 \bez
 \NamedRule{t-obj}{\TypingVal{\Sigma}{\sigma_i}{\val_i}{\Graded{\tau_i}{\UGrDec{\rgr\rmul\rgr_i}{\varphi_i}}}\Space \forall i \in 1..n}{
 \TypingObj{\Sigma}{\sigma_1 \ctxsum \ldots \ctxsum\sigma_n}{\Obj{\C}{\GradedValInd{\val}{1}{\rgr},\ldots,\GradedValInd{\val}{n}{\rgr}}}{\Graded{\C}{\UGrDec{\rgr}{\varphi}}}
@@ -410,22 +410,24 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  The d
 }
 \eez
 \\[5ex]
-%\NamedRule{t-pure-res}
-%{
-%\begin{array}{l}
-%\TypingVal{\Sigma_1}{\val}{\T'}\BigSpace
-%\TypingEnv{\Gamma}{\Sigma_2}{\env'}\BigSpace
-%\end{array}
-%}
-%{
-%\TypingConfPure{\Gamma}{\Sigma_1\ctxsum\Sigma_2}{\ResGamma}{\VConf{\val}{\env}}{\T}
-%}
-%{
-%\ResGamma\ctxord\Gamma\\
-%\env'=\Restrict{\env}{\dom{\ResGamma}}\\
-%\T'\subt\T
-%}
-%\\[5ex]
+\bez
+\NamedRule{t-pure-res}
+{
+\begin{array}{l}
+\TypingVal{\Sigma}{\sigma_1}{\val}{\T'}\BigSpace
+\TypingEnv{\Sigma}{\sigma}{\env'}{\Gamma}{\gamma'}
+\end{array}
+}
+{
+\TypingPureConf{\Gamma}{\Sigma_1\ctxsum\Sigma_2}{\gamma}{\sigma_\ctxsum\sigma_2}{\ResGamma}{\VConf{\val}{\env}}{\T}
+}
+{
+\ResGamma\ctxord\Gamma\\
+\env'=\Restrict{\env}{\dom{\ResGamma}}\\
+\T'\subt\T
+}
+\eez
+\\[5ex]
 %\NamedRule{t-conf}
 %{
 %\TypingExp{\Delta}{\e}{\T}\BigSpace
