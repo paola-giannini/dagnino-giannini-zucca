@@ -270,7 +270,7 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}$, where $\gamma$ and $\gamma'$ mode
 \varphi=\fgrades{\tau_i}
 }
 \\[7ex]
-
+\EZComm{fare analogo a new}
 \NamedRule{t-invk}
 {\TypingVExp{\Gamma}{\gamma_0}{\x}{\Graded{\C}{\grdec_0}}\BigSpace\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\bez\T_i\eez}\ \Space i\in 1..n}
 {\TypingExp{\Gamma}{\gamma\rsum\gamma'}
@@ -367,14 +367,14 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  The d
 \eez
 \\[6ex]
 \bez
-\NamedRule{t-obj}{\TypingVal{\Sigma}{\sigma_i}{\val_i}{\Graded{\tau_i}{\UGrDec{\rgr\rmul\rgr_i}{\varphi_i}}}\Space \forall i \in 1..n}{
+\NamedRule{t-obj}{\TypingVal{\Sigma}{\sigma_i}{\val_i}{\Graded{\tau_i}{\UGrDec{\rgr_i}{\varphi_i}}}\Space \forall i \in 1..n}{
 \TypingObj{\Sigma}{\sigma_1 \ctxsum \ldots \ctxsum\sigma_n}{\Obj{\C}{\GradedValInd{\val}{1}{\rgr},\ldots,\GradedValInd{\val}{n}{\rgr}}}{\Graded{\C}{\UGrDec{\rgr}{\varphi}}}
 }
 {  
 \fields{\C}=\Field{(\tau'_1)}{{\rgr'_1}}{\f_1} \ldots \Field{(\tau'_n)}{{\rgr'_n}}{\f_n}\ \Space i\in 1..n\\
-\tau_i\leq\tau'_i\BigSpace\rgr'_i\rord\rgr_i\BigSpace\forall i\in 1..n\\
+\tau_i\leq\tau'_i\BigSpace\rgr\rmul\rgr'_i\rord\rgr_i\BigSpace\forall i\in 1..n\\
 \varphi=\fgrades{\C}(=\FieldGrDec{\f_1}{\rgr'_1}\ldots\FieldGrDec{\f_n}{\rgr'_n})\\
-\varphi_i=\fgrades{\tau'_i}\BigSpace\forall i\in 1..n
+\varphi_i\rord\fgrades{\tau'_i}\BigSpace\forall i\in 1..n
 }
 \eez
 \\[5ex]
