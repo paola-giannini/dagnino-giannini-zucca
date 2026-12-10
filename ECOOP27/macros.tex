@@ -178,10 +178,11 @@
 \newcommand{\TypingEnv}[5]{#1;#2\vdash#3 : #4;#5}
 \newcommand{\TypingObj}[4]{#1;#2\vdash#3:#4}
 \newcommand{\TypingMem}[3]{#1\vdash_{#2}#3\, \diamond}
-\newcommand{\TypingConfPure}[5]{#1;#2\sststile{#3}{}#4:#5} 
+\newcommand{\TypingPureConf}[7]{#1;#2;#3;#4\sststile{#5}{}#6:#7} 
 \newcommand{\TypingConf}[4]{#1\sststile{#2}{}#3:#4}
 \newcommand{\typeof}[2]{\aux{type}_{#1}(#2)}
 \newcommand{\ResGamma}{\Theta}
+\newcommand{\Restrict}[2]{{#1}_{\mid#2}}
 
 %SECONDA PARTE ASSUMPTIONS
 \newcommand{\FieldUpdate}[3]{#1\terminale{.}#2 \terminale{=}\, #3}

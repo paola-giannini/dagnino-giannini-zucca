@@ -136,7 +136,7 @@ $\RedVal{\ve}{\env}{\rgr}{\val}{\env'}$. As discussed in \cite{BianchiniDGZ23oop
 
 Since the only case of value expressions we consider are variables, there is only rule \refToRule{var} for reducing pure configurations.
 Such rule, as the analogous in other resource-aware semantics \cite{ChoudhuryEEW21,BianchiniDGZ23ecoop,BianchiniDGZ23oopsla}, plays a key role, by replacing a variable occurrence by its value in the environment.
-The grade $\rgr$ of the variable decreases to $\rgr'$, consuming an amount of resource which is the reduction grade. Reduction is stuck if the current amount is not enough (side condition). \EZComm{va motivato che non si usa la differenza, o forse potremmo proprio eliminarla?}
+The grade $\rgr$ of the variable decreases to $\rgr'$, consuming an amount of resource which is the reduction grade. Reduction is stuck if the current amount is not enough (side condition). \EZComm{va motivato che non si usa la differenza?}
 
 In the expressions which specify a receiver, that is, in rules \refToRule{field-access} and \refToRule{invk}, the receiver should denote a reference in the current memory. If the reference is \emph{dangling}, that is, undefined in the current memory, then reduction is stuck. 
 
@@ -298,10 +298,9 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}$, where $\gamma$ and $\gamma'$ mode
 \fields{\C}=\Field{(\tau'_1)}{{\rgr'_1}}{\f_1} \ldots \Field{(\tau'_n)}{{\rgr'_n}}{\f_n}\ \Space i\in 1..n\\
 \bez\tau_i\leq\tau'_i\BigSpace\rgr'_i\rord\rgr_i\BigSpace\forall i\in 1..n\eez\\
 \gamma'\ctxsum\gamma_1\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma\\
-\varphi=\FieldGrDec{\f_1}{\rgr_1}\ldots\FieldGrDec{\f_n}{\rgr_n}\\
-\bez
-\varphi_i=\fgrades{\tau'_i}\BigSpace\forall i\in 1..n
-\eez}
+\bez\varphi=\fgrades{\C}(=\FieldGrDec{\f_1}{\rgr'_1}\ldots\FieldGrDec{\f_n}{\rgr'_n})\eez\\
+\bez\varphi_i=\fgrades{\tau'_i}\BigSpace\forall i\in 1..n\eez
+}
 \\[5ex]
 
 \NamedRule{t-ret}
@@ -325,7 +324,7 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}$, where $\gamma$ and $\gamma'$ mode
 \label{fig:typing-exp} 
 \end{figure}
 
-\EZComm{PER ORA NON HO GESTITO SUBTYPING E WEAKENING}
+\EZComm{nella regola del let ci va weakening?}
 
 
 Rule \refToRule{t-var} is standard.
@@ -369,45 +368,48 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  The d
 \\[7ex]
 \bez
 \NamedRule{t-obj}{\TypingVal{\Sigma}{\sigma_i}{\val_i}{\Graded{\tau_i}{\UGrDec{\rgr\rmul\rgr_i}{\varphi_i}}}\Space \forall i \in 1..n}{
-\TypingObj{\Sigma}{\sigma_1 \ctxsum \ldots \ctxsum\sigma_n}{\Obj{\C}{\GradedValInd{\val}{1}{\rgr},\ldots,\GradedValInd{\val}{n}{\rgr}}}{\Graded{\C}{\rgr}}
+\TypingObj{\Sigma}{\sigma_1 \ctxsum \ldots \ctxsum\sigma_n}{\Obj{\C}{\GradedValInd{\val}{1}{\rgr},\ldots,\GradedValInd{\val}{n}{\rgr}}}{\Graded{\C}{\UGrDec{\rgr}{\varphi}}}
 }
 {  
 \fields{\C}=\Field{(\tau'_1)}{{\rgr'_1}}{\f_1} \ldots \Field{(\tau'_n)}{{\rgr'_n}}{\f_n}\ \Space i\in 1..n\\
-\tau_i\leq\tau'_i\BigSpace\rgr'_i\rord\rgr_i\BigSpace\forall i\in 1..n
+\tau_i\leq\tau'_i\BigSpace\rgr'_i\rord\rgr_i\BigSpace\forall i\in 1..n\\
+\varphi=\fgrades{\C}(=\FieldGrDec{\f_1}{\rgr'_1}\ldots\FieldGrDec{\f_n}{\rgr'_n})\\
+\varphi_i=\fgrades{\tau'_i}\BigSpace\forall i\in 1..n
 }
 \eez
-\\[4ex]
+\\[5ex]
 \bez
 \NamedRule{t-mem}{
-\TypingObj{\Sigma}{\sigma_i}{\obj_i}{\Graded{\C_i}{\UGrDec{\rgr_i}{\_}}}\Space \forall i \in 1..n}
+\TypingObj{\Sigma}{\sigma_i}{\obj_i}{\Graded{\C_i}{\grdec_i}}\Space \forall i \in 1..n}
 {
 \TypingMem{\Sigma}{\sigma}{\mem}
 }{\mem=\MemElem{\loc_1}{\obj_1},\ldots,\MemElem{\loc_n}{\obj_n}\\
-\sigma\ctxsum\sigma_1\ctxsum\ldots\ctxsum\sigma_n\ctxord\CtxElem{\iota_1}{\rgr_1},\ldots,\CtxElem{\iota_n}{\rgr_n}
+\sigma\ctxsum\sigma_1\ctxsum\ldots\ctxsum\sigma_n\ctxord\CtxElem{\iota_1}{\grdec_1},\ldots,\CtxElem{\iota_n}{\grdec_n}
 }
 \eez
-%\\[5ex]
-%\end{array}
-%\end{math}
-%\hrule 
-%
-%
-%\begin{math}
-%\begin{array}{l}
-%\\
-%\NamedRule{t-pure-conf}
-%{
-%\TypingExp{\Delta}{\ve}{\T}\BigSpace\TypingEnv{\Gamma}{\Sigma}{\env'}
-%}
-%{
-%\TypingConfPure{\Gamma}{\Sigma}{\ResGamma}{\VConf{\ve}{\env}}{\T}
-%}
-%{
-%\Delta\ctxsum\ResGamma\ctxord\Gamma\\
-%\env'=\Restrict{\env}{\dom{\Delta\ctxsum\ResGamma}}\\
-%
-%}
-%\\[5ex]
+\\[5ex]
+\end{array}
+\end{math}
+\hrule 
+
+
+\begin{math}
+\begin{array}{l}
+\\
+\bez
+\NamedRule{t-pure-conf}
+{
+\TypingVExp{\Delta}{\gamma}{\ve}{\T}\BigSpace\TypingEnv{\Sigma}{\sigma}{\env'}{\Gamma}{\gamma'}
+}
+{
+\TypingPureConf{\Gamma}{\Sigma}{\gamma}{\sigma}{\ResGamma}{\VConf{\ve}{\env}}{\T}
+}
+{
+\Delta\ctxsum\ResGamma\ctxord\Gamma\\
+\env'=\Restrict{\env}{\dom{\Delta\ctxsum\ResGamma}}\\
+}
+\eez
+\\[5ex]
 %\NamedRule{t-pure-res}
 %{
 %\begin{array}{l}
