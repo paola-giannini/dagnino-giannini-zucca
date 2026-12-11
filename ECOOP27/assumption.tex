@@ -160,18 +160,13 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\RT}{\gamma'}$, with $\produzioneinline{\RT}{\T\
 {
 \TypingVExp{\Gamma}{\gamma_\ve}{\ve}{\Graded{\tau_i}{(\Rgr\rsum\rgr)\rmul\GrDec{\Rgr_i}{\rgr_i}{\varphi_i}}}
 }
-{\TypingExp{\Gamma}{\gamma}{\FieldUpdate{\x}{\f_i}{\ve}}{\bullet}{\gamma'}}
+{\TypingExp{\Gamma}{\gamma}{\FieldUpdate{\x}{\f_i}{\ve}}{\bullet}{\Subst{\gamma'}{\PairGr{\Rgr'_i}{\rgr'_i}}{\FieldAccess{\x}{\f_i}}}}
 {
 \Gamma(\x)=\C\\
 \fields{\C}=\Field{(\tau'_1) }{{\PairGr{\Rgr'_1}{\rgr'_1}}}{\f_1} \ldots \Field{(\tau'_n) }{{\PairGr{\Rgr'_n}{\rgr'_n}}}{\f_n}\ \Space i\in 1..n\\
 \tau_i\leq\tau'_i\BigSpace\Rgr_i\rord\Rgr'_i\BigSpace\rgr'_i\rord\rgr_i\\
-\gamma'(\x)=\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr'_i}{\rgr'_i}}\\
-%\xPre=\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\_}{\_}}%\BigSpace\yPre=\GrDec{\Sgr}{\sgr}{\varphi'}
-%\\
-%\xPost=\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}}%\BigSpace\yPost=\GrDec{\Sgr'}{\sgr'}{\varphi'}
-%\\
-%\PairGr{\Sgr'}{\sgr'}\rsum(\Rgr\rsum\rgr)\rmul(\PairGr{ \Rgr_i}{\rgr_i})\rord\PairGr{\Sgr}{\sgr}\\
-\gamma'\ctxsum\gamma_\ve\ctxord\gamma\mbox{\EZComm{per sommarli devo avere in entrambi i valori vecchi}}
+\gamma'(\x)=\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}}\\
+\gamma'\ctxsum\gamma_\ve\ctxord\gamma
 \\
 \varphi_i\ctxord\fgrades{\tau'_i}
 }
