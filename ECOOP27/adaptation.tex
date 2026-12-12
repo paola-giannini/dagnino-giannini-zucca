@@ -223,8 +223,7 @@ $(\CtxElem{\x}{\grdec_1},\gamma) \ctxord (\CtxElem{\x}{\grdec_2}, \gamma')$ if $
 
 Analogously to the resource-aware semantics, typechecking needs information from the class table, as modeled by the following functions:
 \begin{itemize}
-\item $\fields{\C}$ gives, for each class $\C$, the sequence $\Field{\tau_1}{{\rgr_1}}{\f_1} \ldots \Field{\tau_n}{{\rgr_n}}{\f_n}$ of its fields with their types and usage grades
-\item $\fgrades{\C}$ gives, for each class $\C$, its field grades, that is, $\fgrades{\C}={\FieldGrDec{\f_1}{\rgr_1}\ldots\FieldGrDec{\f_n}{\rgr_n}}$ if $\fields{\C}=\Field{\tau_1}{{\rgr_1}}{\f_1} \ldots \Field{\tau_n}{{\rgr_n}}{\f_n}$
+\item $\fields{\C}$ gives, for each class $\C$, the sequence $\Field{\tau_1}{{\rgr_1}}{\f_1} \ldots \Field{\tau_n}{{\rgr_n}}{\f_n}$ of its fields with their types and usage grades\bez; we also write $\fgrades{\C}$ for the field grades of $\C$\eez, that is, $\fgrades{\C}={\FieldGrDec{\f_1}{\rgr_1}\ldots\FieldGrDec{\f_n}{\rgr_n}}$ if $\fields{\C}=\Field{\tau_1}{{\rgr_1}}{\f_1} \ldots \Field{\tau_n}{{\rgr_n}}{\f_n}$
 \item  
 $\mtype{\C}{\m}$ gives, for each method $\m$ of class $\C$, the tuple 
 \begin{quote}
@@ -260,15 +259,13 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}$, where $\gamma$ and $\gamma'$ mode
 {
 \TypingExp{\Gamma}{\gamma,\CtxElem{\x}{\xPre}}
 {\FieldAccess{\x}{\f_i}}
-{\Graded{\tau_i}{\UGrDec{\rgr\rmul\sgr}{\varphi_i}}}{\gamma,\CtxElem{\x}{\xPost}}}
+{\Graded{\tau_i}{\UGrDec{\rgr\rmul\sgr}{\fgrades{\tau_i}}}}{\gamma,\CtxElem{\x}{\xPost}}}
 {
 \Gamma(\x)=\C\\
 \fields{\C}=\Field{\tau_1}{\_}{\f_1} \ldots \Field{\tau_n}{\_}{\f_n}\ \Space i\in 1..n\\
 \xPre=\UGrDec{\rgr}{\varphi,\FieldUGrade{\f_i}{\rgr_i}}\BigSpace
 \xPost=\UGrDec{\rgr}{\varphi,\FieldUGrade{\f_i}{\rgr_i'}}\\
-\rgr_i'\rsum\sgr\rord\rgr_i\\
-\varphi=\fgrades{\tau_i}
-}
+\rgr_i'\rsum\sgr\rord\rgr_i}
 \\[7ex]
 \EZComm{fare analogo a new}
 \NamedRule{t-invk}
@@ -287,19 +284,17 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}$, where $\gamma$ and $\gamma'$ mode
 \\[7ex]
 
 \NamedRule{t-new}
-{\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\UGrDec{\rgr\rmul\rgr_i}{\varphi_i}}}\ \Space i\in 1..n}
+{\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\Graded{\tau_i}{\UGrDec{\rgr\rmul\rgr_i}{\fgrades{{\tau'_i}}}}}\ \Space i\in 1..n}
 {\TypingExp{\Gamma}{\gamma}
 {\New{\C}{\ve_1,\ldots,\ve_n}}
-{\UGraded{\C}{\rgr}{\varphi}}
+{\UGraded{\C}{\rgr}{\fgrades{\C}}}
 {\gamma'
 }
 }
 {
 \fields{\C}=\Field{(\tau'_1)}{{\rgr'_1}}{\f_1} \ldots \Field{(\tau'_n)}{{\rgr'_n}}{\f_n}\ \Space i\in 1..n\\
 \bez\tau_i\leq\tau'_i\BigSpace\rgr'_i\rord\rgr_i\BigSpace\forall i\in 1..n\eez\\
-\gamma'\ctxsum\gamma_1\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma\\
-\bez\varphi=\fgrades{\C}(=\FieldGrDec{\f_1}{\rgr'_1}\ldots\FieldGrDec{\f_n}{\rgr'_n})\eez\\
-\bez\varphi_i=\fgrades{\tau'_i}\BigSpace\forall i\in 1..n\eez
+\gamma'\ctxsum\gamma_1\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma
 }
 \\[5ex]
 
@@ -367,15 +362,13 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  The d
 \eez
 \\[6ex]
 \bez
-\NamedRule{t-obj}{\TypingVal{\Sigma}{\sigma_i}{\val_i}{\Graded{\tau_i}{\UGrDec{\rgr_i}{\varphi_i}}}}
+\NamedRule{t-obj}{\TypingVal{\Sigma}{\sigma_i}{\val_i}{\Graded{\tau_i}{\UGrDec{\rgr_i}{\fgrades{\tau'_i}}}}}
 {
-\TypingObj{\Sigma}{\sigma_1 \ctxsum \ldots \ctxsum\sigma_n}{\Obj{\C}{\GradedValInd{\val}{1}{\rgr},\ldots,\GradedValInd{\val}{n}{\rgr}}}{\Graded{\C}{\UGrDec{\rgr}{\varphi}}}
+\TypingObj{\Sigma}{\sigma_1 \ctxsum \ldots \ctxsum\sigma_n}{\Obj{\C}{\GradedValInd{\val}{1}{\rgr},\ldots,\GradedValInd{\val}{n}{\rgr}}}{\Graded{\C}{\UGrDec{\rgr}{\fgrades{\C}}}}
 }
 {  
 \fields{\C}=\Field{(\tau'_1)}{{\rgr'_1}}{\f_1} \ldots \Field{(\tau'_n)}{{\rgr'_n}}{\f_n}\ \Space i\in 1..n\\
-\tau_i\leq\tau'_i\BigSpace\rgr\rmul\rgr'_i\rord\rgr_i\BigSpace\forall i\in 1..n\\
-\varphi=\fgrades{\C}(=\FieldGrDec{\f_1}{\rgr'_1}\ldots\FieldGrDec{\f_n}{\rgr'_n})\\
-\varphi_i\rord\fgrades{\tau'_i}\BigSpace\forall i\in 1..n
+\tau_i\leq\tau'_i\BigSpace\rgr\rmul\rgr'_i\rord\rgr_i\BigSpace\forall i\in 1..n
 }
 \eez
 \\[5ex]
