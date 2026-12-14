@@ -2,10 +2,10 @@
 
 We illustrate our approach on a tiny imperative Java-like language, in the spirit of the seminal calculus Featherweight Java (FJ) \cite{IgarashiPW99}. 
 Imperative means that evaluation takes place in a memory, a map from references (unique object identifiers) into object states, as will be formalized in \cref{sect:semantics}. \EZComm{ci sono stati diversi calcoli imperativi in letteratura forse citarli}.
-In this first part, however, the calculus does not include field update and deallocation, since our aim is to focus on indirect usage of resources (ownership and viewpoint adaptation). 
+In this first part, however, the calculus does not include field update and deallocation, since our aim is to focus on ownership and indirect usage of resources (viewpoint adaptation). 
 
 \subsection{Syntax} 
- The syntax is given in \cref{fig:syntax}. 
+The syntax is given in \cref{fig:syntax} in fine-grain style \cite{LevyPT03}. 
 We assume \emph{variables} $\x, \y, \z, \ldots$, class names $\C$, field names $\f$, method names $\m$. Variables include the special variable $\this$ denoting the receiver in a method's body.
 We write $\vs$ as  a  metavariable for $\ve_1, \ldots, \ve_n$, $n\geq 0$, and analogously for other sequences. 
 \begin{figure}
@@ -19,12 +19,12 @@ We write $\vs$ as  a  metavariable for $\ve_1, \ldots, \ve_n$, $n\geq 0$, and an
 \caption{Syntax}\label{fig:syntax}
 \end{figure}
 
-The syntax is given in \cref{fig:syntax} in fine-grain style \cite{LevyPT03}. 
 To keep the technical treatment simpler, we omit primitive constructs and types, hence value expressions are just variables, and non-graded types are just class names. \EZComm{dire da qualche parte come includere tipi primitivi} However, we keep two distinct metavariables and use $\x$ and $\C$ where a variable/class name is strictly needed.
 
-Expressions include field access, method invocation, and object creation.  Moreover, we consider the standard constructs of fine-grain style, $\terminale{return}$ embedding value expressions into expressions, and $\terminale{let-in}$ expressing sequential composition with value-passing. 
+Expressions include field access, method invocation, and object creation.  Moreover, we consider the standard constructs of fine-grain style, $\terminale{return}$ embedding value expressions into expressions, and $\terminale{let-in}$ expressing sequential composition with value-passing. \bez We write $\Seq{\e}{\e'}$ for $\Let{\x}{\e}{\e'}$ when $\x\not\in\fv{\e'}$.  \eez
 
-Types are \emph{graded}, that is, equipped with a \emph{grade decoration} $\grdec$, which will be detailed in \cref{sect:typesystem}.
+
+\EZComm{graded viene usato in due modi, risolvere bisticcio} Types are \emph{graded}, that is, equipped with a \emph{grade decoration} $\grdec$, which will be detailed in \cref{sect:typesystem}.
 
 To be concise, we omit the syntax of the class table, which is \EZComm{da vedere} 
 standard, apart that field declarations specify, besides a type, a grade, and method headers specify, besides the parameters with their types and the return type, \ldots
@@ -47,7 +47,7 @@ The operational semantics assumes \emph{references} (object unique identifiers) 
 \end{figure}
 
 Since we omit primitive constructs and types, values produced by the evaluation are just references. However, as before, we keep two distinct metavariables and use $\loc$ where a reference is strictly needed.
-Environments are (sequences denoting) finite maps from variables into graded values. Memories are (sequences denoting) finite maps from references into \emph{object states}. Object states are sequences of graded values, decorated with the class of the object. Configurations are triples consisting of an expression, an environment, and a memory, and results are analogous, apart that the first component is a value.
+Environments are (sequences denoting) finite maps from variables into graded \EZComm{graded viene usato in due modi, risolvere bisticcio} values. \bez We write $\dom{\env}$ for the domain of $\env$, and analogously for other maps. \eez Memories are (sequences denoting) finite maps from references into \emph{object states}. Object states are sequences of graded values, decorated with the class of the object. Configurations are triples consisting of an expression, an environment, and a memory, and results are analogous, apart that the first component is a value.
 
 The resource-aware semantics is similar to  previous work \cite{ChoudhuryEEW21,BianchiniDGZ23ecoop,BianchiniDGZ23oopsla}: evaluation takes place in an environment of available resources, variable occurrences are replaced one at a time, by consuming some amount of their grade, and, if the required amount is not available, evaluation is stuck. Finally, the reduction relation is indexed by a grade $\rgr$, which will be the grade of the result, if any. 
 
@@ -60,12 +60,13 @@ Finally, as customary for a Java-like calculus, program execution needs informat
 \end{itemize}
 The (standard) definitions are omitted.\EZComm{o in Appendice?}
 
+
 The
 semantic judgment for configurations has shape $\reduce{\Conf{\e}{\env}{\mem}}{\rgr}{\vconf}$, and is defined in \cref{fig:semantics}, on top of the judgment  for \emph{pure configurations}, of shape 
 $\RedVal{\ve}{\env}{\rgr}{\val}{\env'}$. As discussed in \cite{BianchiniDGZ23oopsla}, we adopt a big-step style since in this way no annotations on subterms are needed. 
 
 \begin{figure}
-%\begin{small}
+\begin{small}
 \begin{math}
 \begin{array}{l}
 \NamedRule{var}{ }
@@ -93,10 +94,10 @@ $\RedVal{\ve}{\env}{\rgr}{\val}{\env'}$. As discussed in \cite{BianchiniDGZ23oop
 \RedVal{\ve_1}{\env_0}{\rgr_1}{\val_1}{\env_1}\\
 \ldots\\
 \RedVal{\ve_n}{\env_{n-1}}{\rgr_n}{\val_n}{\env_n}\\
-\reduce{\Conf{\Subst{\Subst{\e}{\y}{\this}}{\y_i}{\x_i}^{i\in 1..n}}{\env_n,\EnvElem{\y}{\rgr_0}{\loc},\EnvElem{\y_i}{\rgr_i}{\val_i}^{i\in 1..n}}{\mem}}{\rgr}{\Conf{\val}{\env'}{\mem'}}
+\reduce{\Conf{\Subst{\Subst{\e}{\y_0}{\this}}{\y_i}{\x_i}^{i\in 1..n}}{\env_n,\EnvElem{\y_0}{\rgr_0}{\loc},\EnvElem{\y_i}{\rgr_i}{\val_i}^{i\in 1..n}}{\mem}}{\rgr}{\Conf{\val}{\env'}{\mem'}}
 \end{array}
 }
-{ \reduce{\Conf{\MethCall{\x}{\m}{\ve_1,\ldots,\ve_n}}{\env}{\mem}}{\rgr}{\Conf{\val}{\Subst{\Subst{\env'}{\x}{\y}}{\ve_i}{\y_i}^{i\in 1..n}}{\mem'}}}
+{ \reduce{\Conf{\MethCall{\x}{\m}{\ve_1,\ldots,\ve_n}}{\env}{\mem}}{\rgr}{\Conf{\val}{\Subst{\Subst{\env'}{\x}{\y_0}}{\ve_i}{\y_i}^{i\in 1..n}}{\mem'}}}
 {\mem(\loc)=\Obj{\C}{\_}\\
 \mbody{\C}{\m}=\Pair{\x_1\dots\x_n}{\e}\\
 \y_i\not\in\dom{\env'}\ \forall i\in 0..n
@@ -106,7 +107,7 @@ $\RedVal{\ve}{\env}{\rgr}{\val}{\env'}$. As discussed in \cite{BianchiniDGZ23oop
 \begin{array}{l}
 \RedVal{\ve_1}{\env}{\rgr\rmul\rgr_1}{\val_1}{\env_1}\\
 \ldots\\
-\RedVal{\ve_n}{\env_{n-1}}{\rgr\rmul\rgr_n}{\val_n}{\env'}\\
+\RedVal{\ve_n}{\env_{n}}{\rgr\rmul\rgr_n}{\val_n}{\env'}\\
 \end{array}}
 { \reduce{\Conf{\New{\C}{\ve_1,\ldots,\ve_n}}{\env}{\mem}}{\rgr}{\Conf{\loc}{\env'}{\mem,\MemElem{\loc}{\Obj{\C}{\GradedValInd{\val}{1}{\rgr\rmul\rgr},\ldots,\GradedValInd{\val}{n}{\rgr\rmul\rgr}}}}}}
 {
@@ -129,30 +130,38 @@ $\RedVal{\ve}{\env}{\rgr}{\val}{\env'}$. As discussed in \cite{BianchiniDGZ23oop
 {\x'\not\in\dom{\env}}
 \end{array}
 \end{math}
-%\end{small}
+\end{small}
 \caption{Resource-aware semantics}
 \label{fig:semantics}
 \end{figure}
 
 Since the only case of value expressions we consider are variables, there is only rule \refToRule{var} for reducing pure configurations.
 Such rule, as the analogous in other resource-aware semantics \cite{ChoudhuryEEW21,BianchiniDGZ23ecoop,BianchiniDGZ23oopsla}, plays a key role, by replacing a variable occurrence by its value in the environment.
-The grade $\rgr$ of the variable decreases to $\rgr'$, consuming an amount of resource which is the reduction grade. Reduction is stuck if the current amount is not enough (side condition). \EZComm{va motivato che non si usa la differenza?}
+The grade $\rgr$ of the variable decreases to $\rgr'$, consuming an amount (ownership) of resource which is the reduction grade. Reduction is stuck if the current amount is not enough (side condition). \EZComm{va motivato che non si usa la differenza?}
 
 In the expressions which specify a receiver, that is, in rules \refToRule{field-access} and \refToRule{invk}, the receiver should denote a reference in the current memory. If the reference is \emph{dangling}, that is, undefined in the current memory, then reduction is stuck. 
 
-Rule \refToRule{field-access} checks that the the object state has as many fields as those of the object's class, including one with the specified name (second and third side condition). 
-The resource contained in the field is returned. Some amount (ownership) $\sgr$ of such resource is consumed, and eduction is stuck if the current amount is not enough (fourth side condition). The result is produced with a reduction grade being (overapproximated by) the product of the object's grade with the consumed amount (last side condition). \EZComm{giusto?}
+Rule \refToRule{field-access} checks that the object state has as many fields as those of the object's class, including one with the specified name (second and third side condition). 
+Some amount (ownership) $\sgr$ of the resource contained in the field is consumed, and reduction is stuck if the current amount is not enough (fourth side condition). The result is produced with a reduction grade being (overapproximated by) the product of the object's grade with the consumed amount (last side condition). \bez In other words, a part \EZComm{collegamento con fractional} of the ownership of the resource is transferred from the object to the result. \bez
+We write $\Subst{\obj}{\rgr}{k}$ for the object obtained from $\obj$ by replacing the grade of the $k$-th field with $\rgr$.
+\eez
+
+\eez
 
 In rule \refToRule{invk}, method look-up is performed for the specified name. If a method is found, and parameters are as many as arguments, then the method body is evaluated in an environment enriched by associating to each method's parameter, including the implicit parameter $\this$, the graded value denoted by the corresponding argument. To avoid clashes, parameter names are replaced by fresh variables.  
-For each argument which is a variable, the residual availability of the denoted reference after method's execution is retrieved. The environment $\Subst{\env}{\ve}{\x}$ is obtained from $\env$ by replacing $\x$ with $\ve$ if $\ve$ is a variable, otherwise it is $\env$. 
+\bez After method's execution, such fresh variables are renamed back to the corresponding argument variables. In this way, \eez residual availability of the denoted reference after method's execution is retrieved. The environment $\Subst{\env}{\ve}{\x}$ is obtained from $\env$ by replacing $\x$ with $\ve$ if $\ve$ is a variable, otherwise it is $\env$. 
 
 Rule \refToRule{new} checks that the constructor invocation has as many arguments as the fields of the object's class (first side condition). 
-A fresh object identifier (reference) is added in memory. Each field of the object state is initialized with the corresponding argument, which should be produced  with a grade which is the product of the grade of the object with that of the object's field.
+A fresh object identifier (reference) is added in memory. Each field of the object state is initialized with the corresponding argument, which should be produced  with a \bez multiple of the grade of the object.\eez
 
 Finally, rules \refToRule{ret} and \refToRule{let} are the standard ones in resource-aware calculi, see, e.g., \cite{BianchiniDGZ23oopsla}. In rule \refToRule{ret}, the evaluation grade of the value expression should be enough to cover the current evaluation grade.
 In rule \refToRule{let}, the two subterms are evaluated sequentially, the latter in an environment where the local variable has been added  as available resource, modulo renaming to avoid clashes, with the graded value obtained by the evaluation of the first subterm.
   
-As customary in resource-aware semantics, in addition to standard cases, evaluation can get stuck (formally, no judgment can be derived) when some resource (variable) is exhausted. \EZComm{da rivedere: Moreover, reduction is non-deterministic, since, when  a resource is needed, it can be consumed in different ways; hence, soundness of the type system is \emph{soundness-may}, meaning that \emph{there exists} a computation which does not get stuck. }
+As customary in resource-aware semantics, in addition to standard cases, evaluation can get stuck (formally, no judgment can be derived) when some resource is exhausted. 
+\bez This may happen, in addition to the  case when a variable occurrence is evaluated, rule \refToRule{var}, also when a field access is evaluated and the ownership of the receiver is not enough, rule \refToRule{t-field-access}. Resource-aware type systems, as that presented in the following section, employ \emph{usage grades} to prevent, besides typing errors, stuckness due to resource exhaustion. Moreover, in the imperative context, evaluation can get stuck when the object state associated to a reference needs to be retrieved and such object does not exist, that is, the reference is dangling, rules \refToRule{t-field-access} and \refToRule{invk}. In \cref{sect:ext-typesystem} we will see how a type system equipped with \emph{assumption grades} can prevent such last situation. 
+
+Finally note that reduction is non-deterministic, since, when  a resource is needed, it can be consumed in different ways; hence, soundness of the type system is \emph{soundness-may}, meaning that \emph{there exists} a computation which does not get stuck. 
+\eez
 
 \subsection{Resource-aware type system}\label{sect:typesystem}
  Grade decorations and contexts are defined in \cref{fig:ctx}.
@@ -324,7 +333,6 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}$, where $\gamma$ and $\gamma'$ mode
 
 Rule \refToRule{t-var} is standard.
 \refToRule{t-field-access} handles \emph{indirect usage}. The availability of the resource denoted by $\FieldAccess{\x}{\f_i}$ (through such field access) is $\rgr_i$ before evaluating the field access. Some amount $\sgr$ is used to obtain the result, letting a residual availability $\rgr_i'$, and the initial availability should be enough to allow the usage.  The availability of the result is obtained by \emph{multiplying} the grade of $\x$ with the used amount $\sgr$. In other words, the receiver's grade acts as a scale facor, as will be illustrated by the examples in the following. The field grades of the result are those declared in its class.
-
 
 \EZComm{regola del metodo da commentare}
 
