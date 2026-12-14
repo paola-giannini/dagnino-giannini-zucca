@@ -309,7 +309,7 @@ The typing rules are given  in \cref{fig:typing-exp}.
 
 \\[8ex]
 \NamedRule{t-new}
-{\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\UGraded{\tau_i}{\rgr\rmul\rgr_i}{\fgrades{{\tau'_i}}}}\ \Space i\in 1..n}
+{\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\T_i}\ \Space i\in 1..n}
 {\TypingExp{\Gamma}{\gamma}
 {\New{\C}{\ve_1,\ldots,\ve_n}}
 {\UGraded{\C}{\rgr}{\fgrades{\C}}}
@@ -318,7 +318,7 @@ The typing rules are given  in \cref{fig:typing-exp}.
 }
 {
 \fields{\C}=\Field{(\tau'_1)}{{\rgr'_1}}{\f_1} \ldots \Field{(\tau'_n)}{{\rgr'_n}}{\f_n}\ \Space i\in 1..n\\
-\bez\Graded{\tau_i}{\rgr_i}\subt\Graded{(\tau'_i)}{\rgr'_i}\Space\forall i\in 1..n\eez\\
+\bez\T_i\subt\Graded{(\tau'_i)}{\UGrDec{\rgr\rmul\rgr'_i}{\fgrades{\tau'_i}}}\Space\forall i\in 1..n\eez\\
 \gamma'\ctxsum\gamma_1\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma
 }
 \\[5ex]
@@ -346,21 +346,18 @@ The typing rules are given  in \cref{fig:typing-exp}.
 Rule \refToRule{t-var} is standard.
 \refToRule{t-field-access} handles \emph{indirect usage}. 
 The receiver's class should have a field with the specified name (first and second side condition). 
-%Some amount (ownership) $\sgr$ of the resource contained in the field is consumed, and reduction is stuck if the current amount is not enough (fourth side condition). The result is produced with a reduction grade being (overapproximated by) the product of the object's grade with the consumed amount (last side condition). \bez In other words, a part \EZComm{collegamento con fractional permissions} of the ownership of the resource is transferred from the object to the result. 
 The availability of the resource denoted by $\FieldAccess{\x}{\f_i}$ (through such field access) is $\rgr_i$ before evaluating the field access. 
 \bez In other words, $\x$ has $\rgr_i$ ownership of such resource. Some amount $\sgr$ is used to obtain the result, letting a residual availability $\rgr_i'$, and the initial availability should be enough to allow the usage.  
 In other words, a part $\sgr$ of the ownership is transferred from the receiver to the result. The availability of the result is obtained by \emph{multiplying} the grade of $\x$ with the used amount $\sgr$. That is, the receiver's grade acts as a scale factor, as will be illustrated by the examples in the following. The field grades of the result are those declared in its class.
 
 In rule \refToRule{t-invk}, the receiver's class should have a method with the specified name, and as many parameters as the arguments (first and second side condition). The grade decoration of the receiver and the types of the arguments should match those declared in the method (third side condition). \EZComm{completare dopo aver controllato la regola}
 
-Rule \refToRule{t-new} checks that the constructor arguments are as many as the fields of the class. Each argument should have the non-graded type of the corresponding field, with a grade decoration obtained by multiplying the usage grade of the result with that declared for the field. The field grades of the result are those declared in its class.
+Rule \refToRule{t-new} checks that the constructor arguments are as many as the fields of the class. Each argument should have the non-graded type of the corresponding field, with a grade decoration where the usage grade is obtained by multiplying that of the result with that declared for the field. The field grades of the result are those declared in its class. \EZComm{completare dopo aver controllato la regola}
 
-\EZComm{da completare}
+Finally, rules \refToRule{t-ret} and \refToRule{t-let} are the standard ones in resource-aware calculi, see, e.g., \cite{BianchiniDGZ23oopsla}.
 
 \EZComm{nella regola del let ci va weakening?}
 \eez
-
-
 
 Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  The definitions of sum and weakening  on contexts of references are exactly as those on contexts of variables. 
 
@@ -430,7 +427,6 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  The d
 \TypingPureConf{\Gamma}{\Sigma}{\gamma}{\sigma}{\ResGamma}{\VConf{\ve}{\env}}{\T}
 }
 {\ResGamma\ctxsum\gamma\rord\gamma'
-%\env'=\Restrict{\env}{\dom{\Delta\ctxsum\ResGamma}}\\
 }
 \eez
 \\[5ex]
@@ -447,7 +443,6 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  The d
 }
 {
 \ResGamma\ctxord\gamma\\
-%\env'=\Restrict{\env}{\dom{\ResGamma}}\\
 \T'\subt\T
 }
 \eez
@@ -463,29 +458,22 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  The d
 \TypingConf{\Gamma}{\Sigma}{\gamma}{\sigma}{\Conf{\e}{\env}{\mem}}{\T}{\gamma'}
 }
 {\gamma\ctxord\gamma''
-%\Delta\ctxsum\ResGamma\ctxord\Gamma
-%\\
-%\env'=\Restrict{\env}{\dom{\Delta\ctxsum\ResGamma}}\\
-%\mem'=\Restrict{\mem}{\dom{\Sigma}}
 }
 \eez
 \\[5ex]
-
-%\NamedRule{t-res}
-%{
-%\TypingVal{\Sigma_1}{\val}{\T'}\BigSpace
-%\TypingEnv{\Gamma}{\Sigma_2}{\env'}\BigSpace
-%\TypingMem{\Sigma_1\ctxsum\Sigma_2}{\mem'}
-%}
-%{
-%\TypingConf{\Gamma}{\ResGamma}{\Conf{\val}{\env}{\mem}}{\T}
-%}
-%{
-%\ResGamma\ctxord\Gamma\\
-%\env'=\Restrict{\env}{\dom{\ResGamma}}\\
-%\T'\subt\T\\
-%\mem'=\Restrict{\mem}{\dom{\Sigma_1\ctxsum\Sigma_2}}
-%}
+\NamedRule{t-res}
+{
+\TypingVal{\Sigma}{\sigma_1}{\val}{\T'}\BigSpace
+\TypingEnv{\Sigma}{\sigma_2}{\env}{\Gamma}{\gamma''}\BigSpace
+\TypingMem{\Sigma}{\sigma}{\mem}
+}
+{
+\TypingConf{\Gamma}{\Sigma}{\gamma}{\sigma}{\Conf{\e}{\env}{\mem}}{\T}{\gamma'}
+}
+{
+\ResGamma\ctxord\Gamma\\
+\T'\subt\T\\
+}
 
 \end{array}
 \end{math}
