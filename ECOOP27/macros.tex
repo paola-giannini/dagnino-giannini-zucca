@@ -145,13 +145,11 @@
 \newcommand{\ftypes}[1]{\aux{ftypes}(#1)}
 \newcommand{\fnames}[1]{\aux{fnames}(#1)}
 \newcommand{\fields}[1]{\aux{fields}(#1)}
-\newcommand{\fgrades}[1]{\bez\varphi(#1)\eez}
+\newcommand{\fgrades}[1]{\bez\varphi_{{#1}}\eez}
 \newcommand{\mbody}[2]{\aux{mbody}(#1,#2)}
 \newcommand{\mtype}[2]{\aux{mtype}(#1,#2)}
-\newcommand{\mown}[2]{\aux{mown}(#1,#2)}
-\newcommand{\mType}[4]{#1;#2 \vdash #3;#4}
-\newcommand{\MType}[2]{#1\Rightarrow #2}
-\newcommand{\mOwn}[3]{\{#1\}\_:#2\{#3\}}
+\newcommand{\mType}[4]{#1;#2:#3 \Rightarrow #4}
+%\newcommand{\MType}[2]{#1\Rightarrow #2}
 \newcommand{\subt}{\leq}
 \newcommand{\Field}[3]{#1^#2\ #3\terminale{;}}
 \newcommand{\FieldType}[2]{#1:#2}
@@ -182,7 +180,8 @@
 \newcommand{\TypingConf}[7]{#1;#2;#3;#4\vdash #5:#6\Rightarrow #7} 
 \newcommand{\typeof}[2]{\aux{type}_{#1}(#2)}
 \newcommand{\ResGamma}{\theta}
-\newcommand{\Restrict}[2]{{#1}_{\mid#2}}
+%\newcommand{\Restrict}[2]{{#1}_{\mid#2}}
+\newcommand{\OK}[2]{#1\vdash#2}
 
 %SECONDA PARTE ASSUMPTIONS
 \newcommand{\FieldUpdate}[3]{#1\terminale{.}#2 \terminale{=}\, #3}
