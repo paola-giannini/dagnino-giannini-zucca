@@ -382,13 +382,13 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  The d
 \eez
 \\[6ex]
 \bez
-\NamedRule{t-obj}{\TypingVal{\Sigma}{\sigma_i}{\val_i}{\Graded{\tau_i}{\UGrDec{\rgr_i}{\fgrades{\tau'_i}}}}}
+\NamedRule{t-obj}{\TypingVal{\Sigma}{\sigma_i}{\val_i}{\Graded{\tau_i}{\UGrDec{\rgr_i}{\varphi_i}}}}
 {
 \TypingObj{\Sigma}{\sigma_1 \ctxsum \ldots \ctxsum\sigma_n}{\Obj{\C}{\GradedValInd{\val}{1}{\rgr},\ldots,\GradedValInd{\val}{n}{\rgr}}}{\Graded{\C}{\UGrDec{\rgr}{\fgrades{\C}}}}
 }
 {  
-\fields{\C}=\Field{(\tau'_1)}{{\rgr'_1}}{\f_1} \ldots \Field{(\tau'_n)}{{\rgr'_n}}{\f_n}\ \Space i\in 1..n\\
-\Graded{\tau_i}{\rgr_i}\subt\Graded{(\tau'_i)}{\rgr\rmul\rgr'_i}\Space\forall i\in 1..n
+\fields{\C}=\Field{(\tau'_1)}{{\rgr'_1}}{\f_1} \ldots \Field{(\tau'_n)}{{\rgr'_n}}{\f_n}\ \Space\fgrades{\tau'_i} i\in 1..n\\
+\Graded{\tau_i}{\UGrDec{\rgr_i}{\varphi_i}}\subt\Graded{(\tau'_i)}{\UGrDec{\rgr\rmul\rgr'_i}{\fgrades{\tau'_i}}}\Space\forall i\in 1..n
 }
 \eez
 \\[5ex]
