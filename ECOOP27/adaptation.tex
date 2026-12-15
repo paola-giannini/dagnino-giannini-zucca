@@ -23,7 +23,6 @@ To keep the technical treatment simpler, we omit primitive constructs and types,
 
 Expressions include field access, method invocation, and object creation.  Moreover, we consider the standard constructs of fine-grain style, $\terminale{return}$ embedding value expressions into expressions, and $\terminale{let-in}$ expressing sequential composition with value-passing. \bez We write $\Seq{\e}{\e'}$ for $\Let{\x}{\e}{\e'}$ when $\x\not\in\fv{\e'}$.  \eez
 
-
 Types are \emph{graded}, that is, equipped with a \emph{grade decoration} $\grdec$, which will be detailed in \cref{sect:typesystem}.
 
 To be concise, we omit the syntax of the class table, which is  
@@ -182,7 +181,6 @@ Finally, note that reduction is non-deterministic, since, when  a resource is ne
 \label{fig:ctx}
 \end{figure}
 
-
 Grade decorations consist of a (usage) grade and a (sequence representing) a map from field names to field (usage) grades. Contexts are (sequences representing) maps which associate to variables either types or grade decorations.  
 
 In a grade decoration  $\grdec=\UGrDec{\rgr}{\varphi}$, the meaning of the usage grade $\rgr$ is that customary in graded type systems.
@@ -317,8 +315,8 @@ The typing rules are given  in \cref{fig:typing-exp}.
 }
 }
 {
-\fields{\C}=\Field{(\tau'_1)}{{\rgr'_1}}{\f_1} \ldots \Field{(\tau'_n)}{{\rgr'_n}}{\f_n}\ \Space i\in 1..n\\
-\bez\T_i\subt\Graded{(\tau'_i)}{\UGrDec{\rgr\rmul\rgr'_i}{\fgrades{\tau'_i}}}\Space\forall i\in 1..n\eez\\
+\fields{\C}=\Field{\tau_1}{{\rgr_1}}{\f_1} \ldots \Field{\tau_n)}{{\rgr_n}}{\f_n}\ \Space i\in 1..n\\
+\bez\T_i\subt\Graded{\tau_i}{\UGrDec{\rgr\rmul\rgr_i}{\fgrades{\tau_i}}}\Space\forall i\in 1..n\eez\\
 \gamma'\ctxsum\gamma_1\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma
 }
 \\[5ex]
@@ -354,15 +352,22 @@ In rule \refToRule{t-invk}, the receiver's class should have a method with the s
 
 Rule \refToRule{t-new} checks that the constructor arguments are as many as the fields of the class. Each argument should have the non-graded type of the corresponding field, with a grade decoration where the usage grade is obtained by multiplying that of the result with that declared for the field. The field grades of the result are those declared in its class. \EZComm{completare dopo aver controllato la regola}
 
-Finally, rules \refToRule{t-ret} and \refToRule{t-let} are analogous to those in other resource-aware calculi, see, e.g., \cite{BianchiniDGZ23oopsla}. In rule \refToRule{t-res}, some amount of the resources is used to evaluate the value expression, letting a residual availability $\gamma'$, and the initial availability should be enough to allow the usage.  In rule \refToRule{t-let}, the usage of resources of the two subterms are composed sequentially; moreover, the result of the first subexpression is an additional resource in the environment for the second subexpression. 
+Finally, rules \refToRule{t-ret} and \refToRule{t-let} are analogous to those in other resource-aware calculi, see, e.g., \cite{BianchiniDGZ23oopsla}. In rule \refToRule{t-res}, some amount of the resources is used to evaluate the value expression, letting a residual availability $\gamma'$, and the initial availability should be enough to allow the usage.  In rule \refToRule{t-let}, the usages of resources of the two subterms are composed sequentially; moreover, the result of the first subexpression is an additional resource in the environment for the second subexpression. 
 
 \EZComm{nella regola del let ci va weakening?}
 \eez
 
-Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  The definitions of sum and weakening  on contexts of references are exactly as those on contexts of variables. 
-
-\EZComm{da completare}
-
+\bez
+\begin{figure}[ht]
+\begin{grammatica} 
+\produzione{\Sigma}{\CtxElem{\x_1}{\tau_1}, \ldots, \CtxElem{\x_n}{\tau_n}}{type context of references}\\
+\produzione{\sigma}{\CtxElem{\x_1}{\grdec_1}, \ldots, \CtxElem{\x_n}{\grdec_n}}{grade context of references}\\
+\end{grammatica}
+\caption{Contexts of references}
+\label{fig:ctx-ref}
+\end{figure}
+\eez
+Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  \bez They use contexts of references, defined in \cref{fig:ctx-ref}, which are analogous to contexts of variables, with the same operations. \eez
 \begin{figure}
 \begin{math}
 \begin{array}{l}
@@ -376,26 +381,28 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  The d
 
 \begin{math}
 \begin{array}{l}
+\mbox{\EZComm{controllare regol t-env e t-obj, le ho un po' cambiate}}
 \\
 \bez
 \NamedRule{t-env}{
-\TypingVal{\Sigma}{\sigma_i}{\val_i}{\Graded{\tau_i}{\UGrDec{\rgr_i}{\varphi_i}}\Space \forall i \in 1..n}}
-{ \TypingEnv{\Sigma}{\sigma_1 \ctxsum \ldots \ctxsum\sigma_n}{\env}{\CtxElem{\x_1}{\tau'_1},\ldots,\CtxElem{\x_n}{\tau'_n}}{\gamma}}
+\TypingVal{\Sigma}{\sigma_i}{\val_i}{\T_i}\Space \forall i \in 1..n}
+{ \TypingEnv{\Sigma}{\sigma}{\EnvElem{\x_1}{\rgr_1}{\val_1},\ldots,\EnvElem{\x_n}{\rgr_n}{\val_n}}{\Gamma}{\gamma}}
 { 
-\env=\EnvElem{\x_1}{\rgr_1}{\val_1},\ldots,\EnvElem{\x_n}{\rgr_n}{\val_n}\\
-\gamma= \CtxElem{\x_1}{\grdec_1},\ldots,\CtxElem{\x_n}{\grdec_n}\\
-  \Graded{\tau_i}{\UGrDec{\rgr_i}{\varphi_i}}\rord\Graded{(\tau'_i)}{\grdec_i}\ \forall i\in 1..n\\
+\Gamma=\CtxElem{\x_1}{\tau_1},\ldots,\CtxElem{\x_n}{\tau_n}\\
+\gamma= \CtxElem{\x_1}{\UGrDec{\rgr_1}{\varphi_1}},\ldots,\CtxElem{\x_n}{\UGrDec{\rgr_n}{\varphi_n}}\\
+\sigma=\sigma_1 \ctxsum \ldots \ctxsum\sigma_n\\
+  \T_i\rord\Graded{\tau_i}{\UGrDec{\rgr_i}{\varphi_i}}\ \forall i\in 1..n
 }
 \eez
-\\[6ex]
+\\[7ex]
 \bez
-\NamedRule{t-obj}{\TypingVal{\Sigma}{\sigma_i}{\val_i}{\Graded{\tau_i}{\UGrDec{\rgr_i}{\varphi_i}}}}
+\NamedRule{t-obj}{\TypingVal{\Sigma}{\sigma_i}{\val_i}{\T_i}}
 {
 \TypingObj{\Sigma}{\sigma_1 \ctxsum \ldots \ctxsum\sigma_n}{\Obj{\C}{\GradedValInd{\val}{1}{\rgr},\ldots,\GradedValInd{\val}{n}{\rgr}}}{\Graded{\C}{\UGrDec{\rgr}{\fgrades{\C}}}}
 }
 {  
-\fields{\C}=\Field{(\tau'_1)}{{\rgr'_1}}{\f_1} \ldots \Field{(\tau'_n)}{{\rgr'_n}}{\f_n}\ \Space\fgrades{\tau'_i}\Space i\in 1..n\\
-\Graded{\tau_i}{\UGrDec{\rgr_i}{\varphi_i}}\subt\Graded{(\tau'_i)}{\UGrDec{\rgr\rmul\rgr'_i}{\fgrades{\tau'_i}}}\Space\forall i\in 1..n
+\fields{\C}=\Field{\tau_1}{{\rgr_1}}{\f_1} \ldots \Field{\tau_n}{{\rgr_n}}{\f_n}\ \Space\fgrades{\tau'_i}\Space i\in 1..n\\
+\T_i\subt\Graded{\tau_i}{\UGrDec{\rgr\rmul\rgr_i}{\fgrades{\tau_i}}}\Space\forall i\in 1..n
 }
 \eez
 \\[5ex]
@@ -424,9 +431,9 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  The d
 \TypingVExp{\Gamma}{\gamma}{\ve}{\T}\BigSpace\TypingEnv{\Sigma}{\sigma}{\env}{\Gamma}{\gamma'}
 }
 {
-\TypingPureConf{\Gamma}{\Sigma}{\gamma}{\sigma}{\ResGamma}{\VConf{\ve}{\env}}{\T}
+\TypingPureConf{\Gamma}{\Sigma}{\gamma}{\sigma}{\theta}{\VConf{\ve}{\env}}{\T}
 }
-{\ResGamma\ctxsum\gamma\rord\gamma'
+{\theta\ctxsum\gamma\rord\gamma'
 }
 \eez
 \\[5ex]
@@ -439,10 +446,10 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  The d
 \end{array}
 }
 {
-\TypingPureConf{\Gamma}{\Sigma}{\gamma}{\sigma\ctxsum\sigma'}{\ResGamma}{\VConf{\val}{\env}}{\T}
+\TypingPureConf{\Gamma}{\Sigma}{\gamma}{\sigma\ctxsum\sigma'}{\theta}{\VConf{\val}{\env}}{\T}
 }
 {
-\ResGamma\ctxord\gamma\\
+\theta\ctxord\gamma\\
 \T'\subt\T
 }
 \eez
@@ -461,58 +468,59 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  The d
 }
 \eez
 \\[5ex]
+\bez
 \NamedRule{t-res}
 {
-\TypingVal{\Sigma}{\sigma_1}{\val}{\T'}\BigSpace
-\TypingEnv{\Sigma}{\sigma_2}{\env}{\Gamma}{\gamma''}\BigSpace
-\TypingMem{\Sigma}{\sigma}{\mem}
+\TypingVal{\Sigma}{\sigma}{\val}{\T'}\BigSpace
+\TypingEnv{\Sigma}{\sigma'}{\env}{\Gamma}{\gamma}\BigSpace
+\TypingMem{\Sigma}{\sigma'}{\mem}
 }
 {
-\TypingConf{\Gamma}{\Sigma}{\gamma}{\sigma}{\Conf{\e}{\env}{\mem}}{\T}{\gamma'}
+\TypingRes{\Gamma}{\Sigma}{\gamma}{\sigma\ctxsum\sigma'}{\theta}{\Conf{\val}{\env}{\mem}}{\T}
 }
 {
-\ResGamma\ctxord\Gamma\\
-\T'\subt\T\\
+\theta\ctxord\Gamma\\
+\T'\subt\T
 }
-
+\eez
 \end{array}
 \end{math}
 
 \caption{Typing rules for auxiliary structures}\label{fig:typing-aux}
 \end{figure}
-% The typing judgment for values has shape $\TypingVal{\Sigma}{\val}{\T}$. The typing rules are analogous to those for value expressions, apart that they use a context of references. 
-%  
-%The typing judgment for environments has shape $\TypingEnv{\Gamma}{\Sigma}{\env}$. As shown in rule \mbox{\refToRule{t-env}}, $\Gamma$ is a context of variables which can be \emph{assigned} to the environment, in the sense that the variables and their usage grades are exactly those in the environment. On the other hand, $\Sigma$ is the context of references \emph{needed} for that, obtained by summing those needed, for each variable, to assign to its value a subtype of that in the context assigned to the environment. 
-%
-%
+
+\bez The typing judgment for values has shape $\TypingVal{\Sigma}{\sigma}{\val}{\T}$. Typing rule \refToRule{t-ref} is analogous to \refToRule{t-var}, apart that context of references are used. 
+  
+The typing judgment for environments has shape $\TypingEnv{\Sigma}{\sigma}{\env}{\Gamma}{\gamma}$. As shown in rule \mbox{\refToRule{t-env}}, $\Gamma$ and $\gamma$ are the type and grade contexts which can be \emph{assigned} to the environment, in the sense that the variables and their usage grades are exactly those in the environment. On the other hand, $\Sigma$ and $\sigma$ are the contexts of references \emph{needed} for that, the latter obtained by summing those needed, for each variable, to assign to its value a subtype of that in the context assigned to the environment. 
+
+
 %\begin{remark}\label{rem:checking}
 %It is important to note that rule \refToRule{t-env} shows the role of assumption grades. Indeed, given the variables in the environment, it may happen that a reference is shared by more than one. 
 %In this case, the assumption on the reference made by one variable should be satisfied by the sum of the usages from all the others. This is guaranteed in the rule by the fact that the sum is well-defined. For instance, given an environment $\env$ where $\x,\y,\z$ denote the same reference, we can safely assign to $\env$ a context where the assumption grade of $\x$ is $0$ only if the usage grades of both $\y$ and $\z$ are $0$. 
 %\end{remark}
-%
-%
-%
-%The typing judgment for object states has shape $\TypingObj{}{\obj}{\Graded{\C}{}{\rgr}}$. 
-%
-%In rule \refToRule{t-obj}, analogously to rule \refToRule{t-new}, the object has an arbitrary usage grade, and the usage grade of each argument should be this grade multiplied by that declared for the field. 
-%\EZComm{spiegare come mai deve essere invariante}
-%
-%
-%The typing judgment for memories has shape $\TypingMem{\Sigma}{\mem}$, where $\Sigma$ models the types required for references  by an external user.
-%For each reference in memory its associated object state should be well-typed.
-%Moreover, the types assigned to references in $\Sigma$ should be covered by those obtained from typechecking the memory (side condition).   
-%
-%
-%
-%In the last four rules, the context $\ResGamma$ represents an (arbitrary) external use of the resources. \EZComm{spiegare meglio; mi pare $\ResGamma$ serva solo nella prova, forse lo introdurrei dopo}
-%
-%Rules \refToRule{t-pure-conf} and \refToRule{t-pure-res} define the typing judgments for pure configurations and results, which have shape $\TypingConfPure{\Gamma}{\Sigma}{\ResGamma}{\VConf{\ve}{\env}}{\T}$ and $\TypingConfPure{\Gamma}{\Sigma}{\ResGamma}{\VConf{\val}{\env}}{\T}$, respectively. The two components of a pure configuration/result should be well-typed. However, for the environment, we only need to consider its restriction to the variables which are either in the (context needed to typecheck) source code, in the case of \refToRule{t-pure-conf}, or in the external context. Indeed, the remaining part of the environment is useless, and could be safely removed. \EZComm{spiegare meglio}
-%Then, the configuration/result is well-typed, with the type of its value expression/value, provided that the context extracted from the  restricted environment is enough to cover the resources needed by the source code, in the case of \refToRule{t-pure-conf}, and  the external context.
-%
-%Rules \refToRule{t-conf} and \refToRule{t-res} define the typing  judgments for configurations and results, which have shape $\TypingConf{\Gamma}{\ResGamma}{\conf}{\T}$ and 
-%$\TypingConf{\Gamma}{\ResGamma}{\vconf}{\T}$, respectively. 
-%These rules are analogous to those above, apart that there is an additional component, the memory. Analogously to the environment, for the memory as well we only need to consider a portion, notably only the \emph{observable} references. That is, those which are either denoted by a variable in the restricted environment, or, in the case of \refToRule{t-res}, in the (context needed to typecheck) the final value. Indeed, the remaining part of the memory is useless, and could be safely removed. \EZComm{spiegare meglio}
 
+The typing judgment for object states has shape $\TypingObj{\Sigma}{\sigma}{\obj}{\Graded{\C}{\grdec}}$. 
+In rule \refToRule{t-obj}, analogously to rule \refToRule{t-new}, the object has an arbitrary usage grade, and the usage grade of each argument should be this grade multiplied by that declared for the field. 
+
+The typing judgment for memories has shape $\TypingMem{\Sigma}{\sigma}{\mem}$, where $\sigma$ models the grade decorations for references  needed by an external user.
+For each reference in memory its associated object state should be well-typed.
+Moreover, the grade decorations for references required by the external user, summed to those needed to typecheck the memory, should be covered by those obtained from typechecking the memory (side condition).   
+
+%In the last four rules, the context $\theta$ represents an (arbitrary) external use of the resources. \EZComm{spiegare meglio; mi pare $\theta$ serva solo nella prova, forse lo introdurrei dopo}
+
+Rules \refToRule{t-pure-conf} and \refToRule{t-pure-res} define the typing judgments for pure configurations and results, which have shape $\TypingPureConf{\Gamma}{\Sigma}{\gamma}{\sigma}{\theta}{\VConf{\val}{\env}}{\T}
+$ and $\TypingPureConf{\Gamma}{\Sigma}{\gamma}{\sigma}{\theta}{\VConf{\ve}{\env}}{\T}
+$, respectively. The two components of a pure configuration/result should be well-typed. 
+%However, for the environment, we only need to consider its restriction to the variables which are either in the (context needed to typecheck) source code, in the case of \refToRule{t-pure-conf}, or in the external context. Indeed, the remaining part of the environment is useless, and could be safely removed. \EZComm{spiegare meglio}
+Then, the configuration/result is well-typed, with the type of its value expression/value, provided that the grade context extracted from the environment is enough to cover the resources needed by the source code, in the case of \refToRule{t-pure-conf}, and  the external user.
+
+Rules \refToRule{t-conf} and \refToRule{t-res} define the typing  judgments for configurations and results, which have shape $\TypingConf{\Gamma}{\Sigma}{\gamma}{\sigma}{\Conf{\e}{\env}{\mem}}{\T}{\gamma'}
+$ and 
+$\TypingRes{\Gamma}{\Sigma}{\gamma}{\sigma}{\theta}{\Conf{\val}{\env}{\mem}}{\T}
+$, respectively. 
+These rules are analogous to those above, apart that there is an additional component, the memory. 
+%Analogously to the environment, for the memory as well we only need to consider a portion, notably only the \emph{observable} references. That is, those which are either denoted by a variable in the restricted environment, or, in the case of \refToRule{t-res}, in the (context needed to typecheck) the final value. Indeed, the remaining part of the memory is useless, and could be safely removed. \EZComm{spiegare meglio}
+\eez
 
 \subsection{Examples} 
 
