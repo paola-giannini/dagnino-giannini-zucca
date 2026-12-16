@@ -216,8 +216,14 @@
 \newcommand{\Red}[7]{\reduce{\Conf{#1}{#2}{#3}}{#4}{\Conf{#5}{#6}{#7}}}
 \newcommand{\Subst}[3]{#1[#2/#3]}
 
-\newcommand{\yPre}{\grdec_\y}
-\newcommand{\yPost}{\grdec'_\y}
+%\newcommand{\yPre}{\grdec_\y}
+%\newcommand{\yPost}{\grdec'_\y}
+
+%soundness
+\newcommand{\erase}[1]{\lceil#1\rceil} 
+\newcommand{\vconfE}{\tilde{\vconf}}
+\newcommand{\reduceE}[2]{#1\Rightarrow#2}
+
 
 
 
