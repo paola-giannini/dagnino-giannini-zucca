@@ -88,11 +88,11 @@
 \newcommand{\rzero}{\mathbf{0}}
 \newcommand{\rone}{\mathbf{1}} 
 \newcommand{\rord}{\preceq}
-\newcommand{\rordRev}{\succeq}
+%\newcommand{\rordRev}{\succeq}
 \newcommand{\rmeet}{\sqcap}
 \newcommand{\rtop}{\infty} 
 \newcommand{\rsub}{-}
-\newcommand{\rseq}{;}
+%\newcommand{\rseq}{;}
 
 %esempi di grade algebra
 \newcommand{\readonly}{\aux{read}}
@@ -112,7 +112,7 @@
 %metavariabili
 \newcommand{\m}{\mvar{m}}
 \newcommand{\f}{\mvar{f}} 
-\newcommand{\fs}{\mvar{fs}} 
+%\newcommand{\fs}{\mvar{fs}} 
 \newcommand{\x}{\mvar{x}}
 \newcommand{\xs}{\mvar{xs}}
 \newcommand{\y}{\mvar{y}} 
@@ -136,25 +136,44 @@
 \newcommand{\New}[2]{\terminale{new}\; #1\terminale{(}#2\terminale{)}}
 \newcommand{\Return}[1]{\terminale{return}\, #1} 
 \newcommand{\Let}[3]{\terminale{let}\ #1\ \terminale{=}\ #2\ \terminale{in}\ #3} 
+\newcommand{\Seq}[2]{#1\terminale{;}\, #2}
 
 %grade decorations and contexts
+\newcommand{\FieldUGrade}[2]{#1:#2}
 \newcommand{\grdec}{\mathcal{R}} %grade decoration
 \newcommand{\UGrDec}[2]{#1{\scriptstyle\langle}#2{\scriptstyle\rangle}}
 
 %class table
-\newcommand{\ftypes}[1]{\aux{ftypes}(#1)}
 \newcommand{\fnames}[1]{\aux{fnames}(#1)}
 \newcommand{\fields}[1]{\aux{fields}(#1)}
 \newcommand{\fgrades}[1]{\varphi_{{#1}}}
 \newcommand{\mbody}[2]{\aux{mbody}(#1,#2)}
 \newcommand{\mtype}[2]{\aux{mtype}(#1,#2)}
 \newcommand{\mType}[4]{#1;#2:#3 \Rightarrow #4}
-%\newcommand{\MType}[2]{#1\Rightarrow #2}
 \newcommand{\subt}{\leq}
 \newcommand{\Field}[3]{#1^#2\ #3\terminale{;}}
-\newcommand{\FieldType}[2]{#1:#2}
-\newcommand{\FieldUGrade}[2]{#1:#2}
-\newcommand{\UField}[3]{\Graded{#1}{#2}\ #3\terminale{;}}
+
+%semantica
+\newcommand{\loc} {\iota} %metavariabile locazioni
+\newcommand{\locPrime} {\kappa} %metavariabile locazioni
+\newcommand{\locSec} {\lambda} %metavariabile locazioni
+\newcommand{\val}{\mathbf{v}}%metavariabile valori finali
+\newcommand{\obj}{\mvar{o}}
+\newcommand{\Obj}[2]{[#2]^#1}
+\newcommand{\GradedValInd}[3]{#1_{#2}^{#3_{#2}}}
+\newcommand{\env}{\rho}
+\newcommand{\EnvElem}[3]{#1\mapsto\Pair{#2}{#3}}
+\newcommand{\mem}{\mu}
+\newcommand{\MemElem}[2]{#1\mapsto#2}
+\newcommand{\vconf}{\mathbf{c}}
+\newcommand{\conf}{\mvar{c}}
+\newcommand{\VConf}[2]{#1\parallel#2}
+\newcommand{\Conf}[3]{#1\parallel#2\parallel#3}
+
+\newcommand{\reduce}[3]{#1\Rightarrow_{#2}#3}
+\newcommand{\RedVal}[5]{\reduce{\VConf{#1}{#2}}{#3}{\VConf{#4}{#5}}}
+\newcommand{\Red}[7]{\reduce{\Conf{#1}{#2}{#3}}{#4}{\Conf{#5}{#6}{#7}}}
+\newcommand{\Subst}[3]{#1[#2/#3]}
 
 % contexts 
 \newcommand{\ctxsum}{\rsum}
@@ -162,11 +181,9 @@
 \newcommand{\ctxmul}{\rmul}
 \newcommand{\ctxord}{\preceq}
 \newcommand{\CtxElem}[2]{#1:#2}
-\newcommand{\VarType}[2]{#1:#2}
-\newcommand{\VarGrade}[2]{#1:#2}
-\newcommand{\FieldGrDec}[2]{#1 :#2}
 
 %type system
+\newcommand{\OK}[2]{#1\vdash#2}
 \newcommand{\TypingVExp}[4]{#1;#2\vdash #3: #4} 
 \newcommand{\TypingExp}[5]{#1;#2\vdash #3:#4\Rightarrow #5} 
 \newcommand{\xPre}{\grdec_\x}
@@ -179,42 +196,19 @@
 \newcommand{\TypingPureConf}[7]{#1;#2;#3;#4\vdash_{#5}#6:#7} 
 \newcommand{\TypingConf}[7]{#1;#2;#3;#4\vdash #5:#6\Rightarrow #7} 
 \newcommand{\TypingRes}[7]{#1;#2;#3;#4\vdash_{#5}#6:#7} 
-%\newcommand{\typeof}[2]{\aux{type}_{#1}(#2)}
 \newcommand{\ResGamma}{\theta}
-%\newcommand{\Restrict}[2]{{#1}_{\mid#2}}
-\newcommand{\OK}[2]{#1\vdash#2}
 
 %SECONDA PARTE ASSUMPTIONS
+%syntax
 \newcommand{\FieldUpdate}[3]{#1\terminale{.}#2 \terminale{=}\, #3}
 \newcommand{\Free}[1]{\terminale{free}\, #1}
-\newcommand{\Seq}[2]{#1\terminale{;}\, #2}
 \newcommand{\GrDec}[3]{\PairGr{#1}{#2}{\scriptstyle\langle}#3{\scriptstyle\rangle}}
 \newcommand{\FieldGrade}[3]{#1:\PairGr{#2}{#3}}
-%\newcommand{\Field}[4]{\Graded{#1}{\PairGr{#2}{#3}}\ #4\terminale{;}}
-\newcommand{\AUCtxElem}[5]{\CtxElem{#1}{\GrDec{#2}{#3}{#4}}{#5}}
 \newcommand{\PairGr}[2]     {#1{\scriptscriptstyle{\Diamond}}#2}
 \newcommand{\AUGraded}[5]{\Graded{#1}{\GrDec{#2}{#3}{#4}}{#5}}
 
-%semantica
-\newcommand{\loc} {\iota} %metavariabile locazioni
-\newcommand{\locPrime} {\kappa} %metavariabile locazioni
-\newcommand{\locSec} {\lambda} %metavariabile locazioni
-\newcommand{\val}{\mathbf{v}}%metavariabile valori finali
-\newcommand{\obj}{\mvar{o}}
-\newcommand{\env}{\rho}
-\newcommand{\EnvElem}[3]{#1\mapsto\Pair{#2}{#3}}
-\newcommand{\mem}{\mu}
-\newcommand{\MemElem}[2]{#1\mapsto#2}
-\newcommand{\conf}{\mvar{c}}
-\newcommand{\vconf}{\mathbf{c}}
-\newcommand{\Obj}[2]{[#2]^#1}
-\newcommand{\GradedValInd}[3]{#1_{#2}^{#3_{#2}}}
-\newcommand{\VConf}[2]{#1\parallel#2}
-\newcommand{\Conf}[3]{#1\parallel#2\parallel#3}
-\newcommand{\reduce}[3]{#1\Rightarrow_{#2}#3}
-\newcommand{\RedVal}[5]{\reduce{\VConf{#1}{#2}}{#3}{\VConf{#4}{#5}}}
-\newcommand{\Red}[7]{\reduce{\Conf{#1}{#2}{#3}}{#4}{\Conf{#5}{#6}{#7}}}
-\newcommand{\Subst}[3]{#1[#2/#3]}
+%type system
+\newcommand{\AUCtxElem}[5]{\CtxElem{#1}{\GrDec{#2}{#3}{#4}}{#5}}
 
 %\newcommand{\yPre}{\grdec_\y}
 %\newcommand{\yPost}{\grdec'_\y}

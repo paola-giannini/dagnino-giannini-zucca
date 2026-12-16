@@ -174,7 +174,7 @@ Finally, note that reduction is non-deterministic, since, when  a resource is ne
 \begin{grammatica} 
 \produzione{\Gamma}{\CtxElem{\x_1}{\tau_1}, \ldots, \CtxElem{\x_n}{\tau_n}}{type context}\\
 \produzione{\gamma}{\CtxElem{\x_1}{\grdec_1}, \ldots, \CtxElem{\x_n}{\grdec_n}}{grade context}\\
-\produzione{\varphi}{\FieldGrDec{\f_1}{\rgr_1}\ldots\FieldGrDec{\f_n}{\rgr_n}}{field (usage) grades}\\
+\produzione{\varphi}{\FieldUGrade{\f_1}{\rgr_1}\ldots\FieldUGrade{\f_n}{\rgr_n}}{field (usage) grades}\\
 \produzione{\grdec}{\UGrDec{\rgr}{\varphi}}{grade decoration}
 \end{grammatica}
 \caption{Grade decorations and contexts}
@@ -212,7 +212,7 @@ $(\CtxElem{\x}{\grdec}, \Gamma_1)\ctxsum\Gamma_2=\CtxElem{\x}{\grdec},(\Gamma_1\
 \bez
 \item[Subtyping of grade decorations] The relation $\grdec\rord\grdec'$ is defined by
 \begin{quote}
-$\UGrDec{\rgr_1}{\FieldGrDec{\f_1}{\sgr_1}\ldots\FieldGrDec{\f_n}{\sgr_n}}\rord\UGrDec{\rgr_2}{\FieldGrDec{\f_1}{\sgr'_1}\ldots\FieldGrDec{\f_n}{\sgr'_n}}$ if 
+$\UGrDec{\rgr_1}{\FieldUGrade{\f_1}{\sgr_1}\ldots\FieldUGrade{\f_n}{\sgr_n}}\rord\UGrDec{\rgr_2}{\FieldUGrade{\f_1}{\sgr'_1}\ldots\FieldUGrade{\f_n}{\sgr'_n}}$ if 
 $\rgr_1\rord\rgr_2$ and $\sgr_i\rord\sgr'_i$ for all $i\in 1..n$
 \end{quote}
 
@@ -238,7 +238,7 @@ $(\CtxElem{\x}{\grdec_1},\gamma) \ctxord (\CtxElem{\x}{\grdec_2}, \gamma')$ if $
  
 Analogously to the resource-aware semantics, typechecking needs information from the class table, as modeled by the following functions:
 \begin{itemize}
-\item $\fields{\C}$ gives, for each class $\C$, the sequence $\Field{\tau_1}{{\rgr_1}}{\f_1} \ldots \Field{\tau_n}{{\rgr_n}}{\f_n}$ of its fields with their types and usage grades\bez; we also write $\fgrades{\C}$ for the field grades of $\C$\eez, that is, $\fgrades{\C}={\FieldGrDec{\f_1}{\rgr_1}\ldots\FieldGrDec{\f_n}{\rgr_n}}$ if $\fields{\C}=\Field{\tau_1}{{\rgr_1}}{\f_1} \ldots \Field{\tau_n}{{\rgr_n}}{\f_n}$
+\item $\fields{\C}$ gives, for each class $\C$, the sequence $\Field{\tau_1}{{\rgr_1}}{\f_1} \ldots \Field{\tau_n}{{\rgr_n}}{\f_n}$ of its fields with their types and usage grades\bez; we also write $\fgrades{\C}$ for the field grades of $\C$\eez, that is, $\fgrades{\C}={\FieldUGrade{\f_1}{\rgr_1}\ldots\FieldUGrade{\f_n}{\rgr_n}}$ if $\fields{\C}=\Field{\tau_1}{{\rgr_1}}{\f_1} \ldots \Field{\tau_n}{{\rgr_n}}{\f_n}$
 \item  
 $\mtype{\C}{\m}$ gives, for each method $\m$ of class $\C$, the tuple 
 \begin{quote}
