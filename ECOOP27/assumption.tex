@@ -1,20 +1,22 @@
 \section{Assumption grades}
 
 \subsection{Syntax and grade decorations} 
+\bez Throughout this section we will emphasize in grey the extensions/changes with respect to the previous section. \eez
+
  The extended syntax is given in \cref{fig:ext-syntax}. 
 \begin{figure}
 \begin{grammatica}
 \produzione{\ve}{\x}{value expression}\\
-\produzione{\e}{\FieldAccess{\x}{\f}\mid\FieldUpdate{\x}{\f}{\ve}\mid\Free{\x}\mid\MethCall{\x}{\m}{\vs}\mid\New{\C}{\vs}}{expression}\\
+\produzione{\e}{\FieldAccess{\x}{\f}\mid\change{\FieldUpdate{\x}{\f}{\ve}\mid\Free{\x}}\mid\MethCall{\x}{\m}{\vs}\mid\New{\C}{\vs}}{expression}\\
 \seguitoproduzione{\Return{\ve}\mid\Let{\x}{\e}{\e'}}{}\\
 \produzione{\tau}{\C}{non-graded type}\\
-\produzione{\grdec}{\GrDec{\Rgr}{\rgr}{\varphi}}{grade decoration}\\
+\produzione{\grdec}{\GrDec{\change{\Rgr}}{\rgr}{\varphi}}{grade decoration}\\
 \produzione{\T}{\Graded{\tau}{\grdec}}{(graded) type}\\
-\produzione{\varphi}{\FieldGrade{\f_1}{\Rgr_1}{\rgr_1}\ldots\FieldGrade{\f_n}{\Rgr_n}{\rgr_n}}{field grades}\
+\produzione{\varphi}{\FieldGrade{\f_1}{\change{\Rgr_1}}{\rgr_1}\ldots\FieldGrade{\f_n}{\change{\Rgr_n}}{\rgr_n}}{field grades}\
 \end{grammatica}
 \caption{Extended syntax and grade decorations}\label{fig:ext-syntax}
 \end{figure}
-In addition to the previous constructs, we add field update and deallocation. Grade decorations have an enriched shape, which we will illustrate in \cref{sect:ext-typesystem}.
+In addition to the previous constructs, we have field update and deallocation. Grade decorations have an enriched shape, which we will illustrate in \cref{sect:ext-typesystem}.
 
 \subsection{Resource-aware semantics}
 
@@ -23,36 +25,96 @@ Since we have added two constructs (field update and deallocation) which do not 
 semantic judgment for configurations has shape $\reduce{\Conf{\e}{\env}{\mem}}{\rgr^\bullet}{\vconf}$ with $\produzioneinline{\rgr^\bullet}{\rgr\mid\bullet}$. \eez
 \begin{figure}
 \begin{grammatica}
-\produzione{\vconf}{\Conf{\loc}{\env}{\mem}\mid\Conf{\bullet}{\env}{\mem}}{result}
+\produzione{\vconf}{\Conf{\loc}{\env}{\mem}\mid\change{\Conf{\bullet}{\env}{\mem}}}{result}
 \end{grammatica}
 \caption{Extended results}
 \label{fig:ext-res}
 \end{figure}
-The new constructs are handled by the rules in \cref{fig:ext-semantics}.
+\bez The new constructs are handled by the rules emphasized in grey in \cref{fig:ext-semantics}; other rules are unaffected. \eez
 
 \begin{figure}
 \begin{small}
 \begin{math}
 \begin{array}{l}
-
-\NamedRule{field-update}{ 
+\NamedRule{var}{ }
+{\RedVal{\x}{\env,\EnvElem{\x}{\rgr}{\loc}}{\sgr}{\loc}{\env,\EnvElem{\x}{\rgr'}{\loc}}}
+{\rgr'\rsum\sgr\rord\rgr}
+\\[3ex]
+\end{array}
+\end{math}
+\hrule
+\begin{math}
+\begin{array}{l}
+\NamedRule{field-access}
+{ }
+{ \reduce{\Conf{\FieldAccess{\x}{\f_k}}{\env}{\mem,\MemElem{\loc}{\obj}}}{\tgr}{\Conf{\val_k}{\env}{\mem,\MemElem{\loc}{\Subst{\obj}{\rgr'_k}{k}}}}}
+{ \EnvElem{\x}{\rgr}{\loc}\in\env\\
+\obj=\Obj{\C}{\GradedValInd{\val}{1}{\rgr},\ldots,\GradedValInd{\val}{n}{\rgr}}\\
+  \fnames{\C}=\f_1\ldots\f_n\Space    k\in 1..n\\ 
+\rgr'_k\rsum\sgr\rord\rgr_k\\
+\tgr\rord\rgr\rmul\sgr
+}
+\\[4ex]
+\change{\NamedRule{field-update}{ 
 \RedVal{\ve}{\env}{\rgr}{\val}{\env'}
 }
 {\Red{\FieldUpdate{\x}{\f_k}{\ve}}{\env}{\mem,\MemElem{\loc}{\obj}}{\bullet}{\bullet}{\env'}{\MemElem{\loc}{\Subst{\obj}{\Pair{\val}{\rgr}}{k}}}}
 {\EnvElem{\x}{\_}{\loc}\in\env\\
   \fnames{\C}=\f_1\ldots\f_n\Space    k\in 1..n\\ 
-}
-
+}}
 \\[3ex]
-\NamedRule{free}{}
+\change{\NamedRule{free}{}
 {\Red{\Free{\x}}{\env}{\mem,\MemElem{\loc}{\obj}}{\bullet}{\bullet}{\env}{\mem}}
 {\EnvElem{\x}{\_}{\loc}\in\env}
+}
+\\[6ex]
+\NamedRule{invk}{
+\begin{array}{l}
+\RedVal{\x}{\env}{\rgr_0}{\loc}{\env_0}\\
+\RedVal{\ve_1}{\env_0}{\rgr_1}{\val_1}{\env_1}\\
+\ldots\\
+\RedVal{\ve_n}{\env_{n-1}}{\rgr_n}{\val_n}{\env_n}\\
+\reduce{\Conf{\Subst{\Subst{\e}{\y_0}{\this}}{\y_i}{\x_i}^{i\in 1..n}}{\env_n,\EnvElem{\y_0}{\rgr_0}{\loc},\EnvElem{\y_i}{\rgr_i}{\val_i}^{i\in 1..n}}{\mem}}{\rgr}{\Conf{\val}{\env'}{\mem'}}
+\end{array}
+}
+{ \reduce{\Conf{\MethCall{\x}{\m}{\ve_1,\ldots,\ve_n}}{\env}{\mem}}{\rgr}{\Conf{\val}{\Subst{\Subst{\env'}{\x}{\y_0}}{\ve_i}{\y_i}^{i\in 1..n}}{\mem'}}}
+{\mem(\loc)=\Obj{\C}{\_}\\
+\mbody{\C}{\m}=\Pair{\x_1\dots\x_n}{\e}\\
+\y_i\not\in\dom{\env'}\ \forall i\in 0..n
+}
 \\[4ex]
-\NamedRule{let-seq}{
+\NamedRule{new}{
+\begin{array}{l}
+\RedVal{\ve_1}{\env}{\rgr\rmul\rgr_1}{\val_1}{\env_1}\\
+\ldots\\
+\RedVal{\ve_n}{\env_{n}}{\rgr\rmul\rgr_n}{\val_n}{\env'}\\
+\end{array}}
+{ \reduce{\Conf{\New{\C}{\ve_1,\ldots,\ve_n}}{\env}{\mem}}{\rgr}{\Conf{\loc}{\env'}{\mem,\MemElem{\loc}{\Obj{\C}{\GradedValInd{\val}{1}{\rgr\rmul\rgr},\ldots,\GradedValInd{\val}{n}{\rgr\rmul\rgr}}}}}}
+{
+  \fnames{\C}=\f_1\ldots\f_n\\
+\loc\not\in\dom{\mem}
+}
+\\[4ex]
+\NamedRule{ret}{\RedVal{\ve}{\env}{\sgr}{\val}{\env'}}
+{ \reduce{\Conf{\Return\ve}{\env}{\mem}}{\rgr}{\Conf{\val}{\env'}{\mem}} }
+{ 
+  \rgr\rord\sgr%\ne\rzero 
+}
+\\[3ex]
+\NamedRule{let}{
+ \begin{array}{l}
+  \reduce{\Conf{\e}{\env}{\mem}}{\sgr}{\Conf{\val}{\env'}{\mem'}} \\ 
+  \reduce{\Conf{\Subst{\e'}{\x'}{\x}}{\env',\EnvElem{\x'}{\sgr}{\val}}{\mem'}}{\rgr}{\vconf}
+  \end{array}
+}{ \reduce{\Conf{\Let{\x}{\e}{\e'}}{\env}{\mem}}{\rgr}{\vconf} }
+{\x'\not\in\dom{\env}}
+\\[4ex]
+\change{\NamedRule{let-seq}{
   \reduce{\Conf{\e}{\env}{\mem}}{\bez\bullet\eez}{\Conf{\bullet}{\env'}{\mem'}} \BigSpace
   \reduce{\Conf{\e'}{\env'}{\mem'}}{\rgr}{\vconf}
 }{ \reduce{\Conf{\Let{\x}{\e}{\e'}}{\env}{\mem}}{\rgr}{\vconf} }
 {}
+}
 \end{array}
 \end{math}
 \end{small}
@@ -118,6 +180,9 @@ For a concrete example, consider the algebra of extended natural numbers. Assumi
 
 Note that the sum is undefined when the assumption on one side is not enough to cover the usage in the other.
 
+\bez Subtyping and weakening are defined now on top of subtyping of a/u grades; in other words, they handle assumption grades as well.
+\eez
+
 In a more general type, usage grades and assumption grades can decrease and increase, respectively. For instance, considering affinity grades,
 an expression of type $\Graded{\C}{\GrDec{0}{\omega}{}}$ can be used where a usage grade 1 and no assumption grade are required: as a concrete example, an argument which is unique and can be used with no constraints can be safely passed to a method handling the parameter in an affine way and assuming nothing about it. 
 
@@ -128,36 +193,40 @@ Information extracted from the class table is as before, apart that usage grades
 \newcommand{\RT}{\T^\bullet}
 
 The extended typing judgment for expressions has shape 
-$\TypingExp{\Gamma}{\gamma}{\e}{\RT}{\gamma'}$, with $\produzioneinline{\RT}{\T\mid\bullet}$. The typing rules whch are added or modified are in \cref{fig:ext-typing-exp}; the others are as before, apart that grade decorations have the extended shape. 
+$\TypingExp{\Gamma}{\gamma}{\e}{\RT}{\gamma'}$, with $\produzioneinline{\RT}{\T\mid\bullet}$. The typing rules whch are added or modified are emphasized in grey in \cref{fig:ext-typing-exp}; the others are as before, apart that grade decorations have the extended shape. 
 
-%\newcommand{\xPre}{\grdec_\x}
-%\newcommand{\xPost}{\grdec'_\x}
-%\newcommand{\yPre}{\grdec_\y}
-%\newcommand{\yPost}{\grdec'_\y}
 \begin{figure}
 \begin{small}
 \begin{math}
 \begin{array}{l}
-
+\NamedRule{t-var}{} 
+{ \TypingVExp{\Gamma}{\CtxElem{\x}{\grdec}}{\x}{\Graded{\tau}{\grdec}}}
+{\Gamma(\x)=\tau}
+\\[3ex]
+\end{array}
+\end{math}
+\hrule
+\begin{math}
+\begin{array}{l}
+\\
 \NamedRule{t-field-access}
 {}
 {
 \TypingExp{\Gamma}{\gamma,\CtxElem{\x}{\xPre}} 
 {\FieldAccess{\x}{\f_i}}
-{\Graded{\tau_i}{\GrDec{\rgr\rmul\Sgr\rsum\Rgr\rmul(\rgr_i\rsum\Rgr_i)}{\rgr\rmul\sgr}{\bez\fgrades{\tau_i}\eez}}}{\gamma,\CtxElem{\x}{\xPost}}
+{\Graded{\tau_i}{\GrDec{\change{\rgr\rmul\Sgr\rsum\Rgr\rmul(\rgr_i\rsum\Rgr_i)}}{\rgr\rmul\sgr}{\bez\fgrades{\tau_i}\eez}}}{\gamma,\CtxElem{\x}{\xPost}}
 }
 {
 \Gamma(\x)=\C\\
 \fields{\C}=\Field{\tau_1}{\_}{\f_1} \ldots \Field{\tau_n}{\_}{\f_n}\Space i\in 1..n\\
-\grdec_\x=\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}}\\
-\grdec'_\x=\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr'_i}{\rgr_i'}}\\
-\PairGr{\Rgr'_i}{\rgr_i'}\rsum\PairGr{\Sgr}{\sgr}\rord\PairGr{\Rgr_i}{\rgr_i}
+\grdec_\x=\GrDec{\change{\Rgr}}{\rgr}{\varphi,\FieldGrade{\f_i}{\change{\Rgr_i}}{\rgr_i}}\\
+\grdec'_\x=\GrDec{\change{\Rgr}}{\rgr}{\varphi,\FieldGrade{\f_i}{\change{\Rgr'_i}}{\rgr_i'}}\\
+\PairGr{\change{\Rgr'_i}}{\rgr_i'}\rsum\PairGr{\change{\Sgr}}{\sgr}\rord\PairGr{\change{\Rgr_i}}{\rgr_i}
 }
-
 \\[6ex]
 \mbox{\EZComm{regola t-field-update in progress}}\\
 \bez
-\NamedRule{t-field-update}
+\change{\NamedRule{t-field-update}
 {
 \TypingVExp{\Gamma}{\gamma_\ve}{\ve}{\T_i}
 }
@@ -170,34 +239,65 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\RT}{\gamma'}$, with $\produzioneinline{\RT}{\T\
 \gamma'(\x)=\GrDec{\Rgr}{\rgr}{\varphi,\FieldGrade{\f_i}{\Rgr_i}{\rgr_i}}\\
 \gamma'\ctxsum\gamma_\ve\ctxord\gamma
 }
-\eez
-\\[8ex]
-\bez
-\NamedRule{t-new}
-{\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\T_i}\ \Space i\in 1..n}
-{\TypingExp{\Gamma}{\gamma}
-{\New{\C}{\ve_1,\ldots,\ve_n}}
-{\AUGraded{\C}{\rzero}{\rgr}{\fgrades{\C}}}
-{\gamma'
-}
-}
-{
-\fields{\C}=\Field{\tau_1}{{\PairGr{\Rgr_1}{\rgr_1}}}{\f_1} \ldots \Field{\tau_n}{{\PairGr{\Rgr_n}{\rgr_n}}}{\f_n}\ \Space i\in 1..n\\
-\T_i\subt\Graded{\tau_i}{\GrDec{\Rgr_i}{\rgr\rmul\rgr_i}{\fgrades{\tau_i}}}\\
-\gamma'\ctxsum\gamma_1\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma
 }
 \eez
 \\[5ex]
-
+\change{
 \NamedRule{t-free}
 {}
 {
 \TypingExp{\Gamma}{\gamma,\CtxElem{\x}{\GrDec{\rzero}{\_}{\_}}}{\Free{\x}}{\bullet}{\gamma}
 }
 {}
+}
+\\[2ex]
+\NamedRule{t-invk}
+{\TypingVExp{\Gamma}{\gamma_0}{\x}{\Graded{\C}{\grdec_0}}\BigSpace\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\bez\T_i\eez}\ \Space i\in 1..n}
+{\TypingExp{\Gamma}{\gamma}
+{\MethCall{\x}{\m}{\ve_1,\ldots,\ve_n}}{\T}
+{\gamma'\ctxsum\gamma''}}
+{
+\Gamma(\x)=\C\\
+\bez\mtype{\C}{\m}=\mType{\grdec'_0}{\T_1\ldots\T_n}{\T}{\grdec_0'\ldots\grdec_n'}\eez\\
+\bez\grdec_0\subt\grdec'_0\BigSpace\T_i\subt\T'_i\Space\forall i\in 1..n\eez\\
+\gamma''=\CtxElem{\x}{\grdec'_0}\ctxSum\sum_{i\ s.t. \ve_i=\x_i}\CtxElem{\x_i}{\grdec'_i}\\
+\gamma'\ctxsum\gamma_0\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma
+}
 
+\\[8ex]
+\bez
+\NamedRule{t-new}
+{\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\T_i}\ \Space i\in 1..n}
+{\TypingExp{\Gamma}{\gamma}
+{\New{\C}{\ve_1,\ldots,\ve_n}}
+{\AUGraded{\C}{\change{\rzero}}{\rgr}{\fgrades{\C}}}
+{\gamma'
+}
+}
+{
+\fields{\C}=\Field{\tau_1}{{\PairGr{\change{\Rgr_1}}{\rgr_1}}}{\f_1} \ldots \Field{\tau_n}{{\PairGr{\change{\Rgr_n}}{\rgr_n}}}{\f_n}\ \Space i\in 1..n\\
+\T_i\subt\Graded{\tau_i}{\GrDec{\change{\Rgr_i}}{\rgr\rmul\rgr_i}{\fgrades{\tau_i}}}\\
+\gamma'\ctxsum\gamma_1\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma
+}
+\eez
 \\[5ex]
 
+\NamedRule{t-ret}
+{\TypingVExp{\Gamma}{\gamma}{\ve}{\T}}
+{\TypingExp{\Gamma}{\gamma'}{\Return{\ve}}{\T}{\gamma''}}
+{\gamma''\ctxsum\gamma\ctxord\gamma'}
+
+\\[5ex]
+\NamedRule{t-let}
+{
+\TypingExp{\Gamma}{\gamma}{\e}{\Graded{\tau}{\grdec}}{\gamma'}\BigSpace\TypingExp{\Gamma,\CtxElem{\x}{\tau}}{\gamma',\CtxElem{\x}{\grdec}}{\e'}{\T}{\gamma''}
+}
+{
+\TypingExp{\Gamma}{\gamma}{\Let{\x}{\e}{\e'}}{\T}{\gamma''}
+}
+{}
+\\[5ex]
+\change{
 \NamedRule{t-let-seq}
 {
 \TypingExp{\Gamma}{\gamma}{\e}{\bullet}{\gamma'}\BigSpace\TypingExp{\Gamma}{\gamma'}{\e'}{\RT}{\gamma''}
@@ -206,7 +306,7 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\RT}{\gamma'}$, with $\produzioneinline{\RT}{\T\
 \TypingExp{\Gamma}{\gamma}{\Let{\x}{\e}{\e'}}{\RT}{\gamma''}
 }
 {}
-
+}
 \end{array}
 \end{math}
 \end{small}
@@ -214,10 +314,6 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\RT}{\gamma'}$, with $\produzioneinline{\RT}{\T\
 \label{fig:ext-typing-exp} 
 \end{figure}
 
-In rule \refToRule{t-var}, besides consuming the usage grade as in the previous version, 
-
-in addition to the behaviour on usage grades he availability of the resource denoted by $\x$ is $\rgr$ before evaluating the variable occurrence. 
-Some amount $\sgr$ of the resource is used to obtain the result, letting a residual availability $\rgr'$. Of course the initial availability should be enough to allow the usage. 
 
 \subsection{Examples} 
 

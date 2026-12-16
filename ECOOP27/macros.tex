@@ -40,7 +40,6 @@
 \newcommand{\emath}[1]{\ensuremath{#1}} 
 \newcommand{\refToRule}[1]{\textsc{\small (#1)}}
 \newcommand{\refItem}[2]{\cref{#1}(\ref{#1:#2})}
-%\newcommand{\meta}[1]{\colorbox{lightgray}{$#1$}}
 \newcommand{\Space}{\hskip 1em}
 \newcommand{\BigSpace}{\hskip 2em}
 \newcommand{\NamedRule}[4]{\scriptstyle{\textsc{(#1)}}\
@@ -199,6 +198,13 @@
 \newcommand{\ResGamma}{\theta}
 
 %SECONDA PARTE ASSUMPTIONS
+\newcommand{\change}[2][lightgray]
+{\mathchoice%
+  {\colorbox{#1}{$\displaystyle#2$}}%
+  {\colorbox{#1}{$\textstyle#2$}}%
+  {\colorbox{#1}{$\scriptstyle#2$}}%
+  {\colorbox{#1}{$\scriptscriptstyle#2$}}}
+
 %syntax
 \newcommand{\FieldUpdate}[3]{#1\terminale{.}#2 \terminale{=}\, #3}
 \newcommand{\Free}[1]{\terminale{free}\, #1}

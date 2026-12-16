@@ -381,7 +381,7 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  \bez 
 
 \begin{math}
 \begin{array}{l}
-\mbox{\EZComm{controllare regol t-env e t-obj, le ho un po' cambiate}}
+\mbox{\EZComm{controllare regole t-env e t-obj, le ho un po' cambiate}}
 \\
 \bez
 \NamedRule{t-env}{
@@ -523,6 +523,7 @@ These rules are analogous to those above, apart that there is an additional comp
 \eez
 
 \subsection{Examples} 
+\EZComm{appena iniziati}
 
 \begin{example}
 Consider the grade algebra of extended natural numbers and the following classes.
@@ -531,8 +532,34 @@ Consider the grade algebra of extended natural numbers and the following classes
 class A {}
 class B { A$^2$ f;}
 class C { B$^2$ f; }
+
+let x0 = new A() in 
+//x0 : 8
+  let x1 = new B(x0) in
+// x1: 4{f:2}
+    let x = new C(x1) in e
 \end{lstlisting}
 \end{example}
+
+%let x0 = new A() in // sia i0 il reference creato qui
+%// qui ho per esempio x0 : A^8 otto accessi a i0, tutti da x0
+%let x1 = new B(x0) in // sia i1 il reference creato qui 
+%// qui ho x1 : B^4{f:2} ora ho 4 accessi a i1 da x1 e 8 accessi a i0 da x1.f
+%let x = new C(x1) in 
+%// qui ho x : C^2{f:2} ora ho 4 accessi a i1 da x.f e 8 accessi a i0 da x.f.f 
+%
+%se ora faccio
+%
+%a) let y = x.f 
+%// qui ho x : C^2{f:1}, y : B^2{f:2} ora ho due accessi a i1 da x.f e due da y
+%// ho anche 4 accessi a i0 da x.f.f e 4 da y.f sposto ownership di tutto il ROG
+%// ho usato la class table per ottenere il record di y
+%
+%se invece faccio
+%
+%b) let y = x 
+%// qui ho x : C^1{f:2}, y : C^1{f:2} ora ho due accessi a i1 da x.f e due da y.f
+
 
 
  
