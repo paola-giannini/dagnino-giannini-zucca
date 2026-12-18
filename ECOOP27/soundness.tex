@@ -16,7 +16,7 @@ In this section, our aim is to state and prove soundness of the type system. Sou
 We first state a preliminary result for pure configurations: a well-typed pure configuration cannot get stuck, that is, always reduces to a pure result. The result turns out to be well-typed, with the same type and with respect to the same residual context. 
 
 \begin{theorem}[Soundness for pure reduction]\label{theo:sound-vexp}
-If $\TypingPureConf{\Gamma}{\Sigma}{\gamma}{\sigma}{\theta}{\VConf{\ve}{\env}}{\Graded{\tau}{\GrDec{\Rgr}{\rgr}{\varphi}}}$,  then $\RedVal{\ve}{\env}{\rgr}{\val}{\env'}$ with $\TypingPureConf{\Gamma'}{\Sigma'}{\gamma'}{\sigma'}{\theta}{\VConf{\val}{\env}}{\Graded{\tau}{\GrDec{\Rgr}{\rgr}{\varphi}}}$. 
+If $\TypingPureConf{\Gamma}{\Sigma}{\gamma}{\sigma}{\gammaExternal}{\VConf{\ve}{\env}}{\Graded{\tau}{\GrDec{\Rgr}{\rgr}{\varphi}}}$,  then $\RedVal{\ve}{\env}{\rgr}{\val}{\env'}$ with $\TypingPureConf{\Gamma}{\Sigma}{\gamma'}{\sigma'}{\gammaExternal}{\VConf{\val}{\env}}{\Graded{\tau}{\GrDec{\Rgr}{\rgr}{\varphi}}}$. 
 \end{theorem}
 
 Then, the soundness theorem for expressions states that, if a configuration is well-typed, and reduces to a result in the standard semantics (that is, ignoring grades), then  it reduces, in the resource-aware semantics, to a well-typed result. 
@@ -25,7 +25,7 @@ To formally express the theorem, we denote by $\erase{\conf}$ the configuration 
 \label{theo:sound-exp}
 If $\TypingConf{\Gamma}{\Sigma}{\gamma}{\sigma}{\conf}{\Graded{\tau}{\GrDec{\Rgr}{\rgr}{\varphi}}}{\gamma'}
 $, and
-$\reduceE{\erase{\conf}}{\vconfE}$, then $\reduce{\conf}{\rgr}{\vconf}$ such that $\erase{\vconf}=\vconfE$, and $\TypingRes{\Gamma}{\Sigma}{\gamma'}{\sigma}{\theta}{\Conf{\val}{\env}{\mem}}{\Graded{\tau}{\GrDec{\Rgr}{\rgr}{\varphi}}}$.
+$\reduceE{\erase{\conf}}{\vconfE}$, then $\reduce{\conf}{\rgr}{\vconf}$ such that $\erase{\vconf}=\vconfE$, and $\TypingRes{\Gamma}{\Sigma}{\gamma'}{\sigma}{\gamma'}{\Conf{\val}{\env}{\mem}}{\Graded{\tau}{\GrDec{\Rgr}{\rgr}{\varphi}}}$.
 \end{theorem}
 The hypothesis that we get a result in the standard semantics is necessary since, being the semantics big-step, in case of non-termination we get no result in both the resource-aware and the standard one. 
 This is not a problem, since it is possible to canonically extend big-step semantics \cite{Dagnino22,BianchiniDGZ23oopsla} to get a special result $\rtop$ instead.  We do not consider here such extended semantics since the issue is orthogonal to the focus of the paper. 

@@ -192,10 +192,10 @@
 \newcommand{\TypingEnv}[5]{#1;#2 \vdash#3 : #4;#5}
 \newcommand{\TypingObj}[4]{#1;#2\vdash#3:#4}
 \newcommand{\TypingMem}[3]{#1\vdash_{#2}#3\, \diamond}
-\newcommand{\TypingPureConf}[7]{#1;#2;#3;#4\vdash_{#5}#6:#7} 
-\newcommand{\TypingConf}[7]{#1;#2;#3;#4\vdash #5:#6\Rightarrow #7} 
-\newcommand{\TypingRes}[7]{#1;#2;#3;#4\vdash_{#5}#6:#7} 
-\newcommand{\ResGamma}{\theta}
+\newcommand{\TypingPureConf}[7]{#1;#2 \vdash_{#5}#6:#7} %da togliere argomenti 3 e 4
+\newcommand{\TypingConf}[7]{#1;#2 \vdash #5:#6\Rightarrow #7} % da togliere argomenti 3 e 4
+\newcommand{\TypingRes}[7]{#1;#2 \vdash_{#5}#6:#7} % da togliere argomenti 3 e 4
+\newcommand{\gammaExternal}{\hat{\gamma}}
 
 %SECONDA PARTE ASSUMPTIONS
 \newcommand{\change}[2][lightgray]
