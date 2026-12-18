@@ -273,7 +273,7 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\RT}{\gamma'}$, with $\produzioneinline{\RT}{\T\
 }
 }
 {
-\fields{\C}=\Field{\tau_1}{{\PairGr{\change{\Rgr_1}}{\rgr_1}}}{\f_1} \ldots \Field{\tau_n}{{\PairGr{\change{\Rgr_n}}{\rgr_n}}}{\f_n}\ \Space i\in 1..n\\
+\fields{\C}=\Field{\tau_1}{{\PairGr{\change{\Rgr_1}}{\rgr_1}}}{\f_1} \ldots \Field{\tau_n}{{\PairGr{\change{\Rgr_n}}{\rgr_n}}}{\f_n}\\
 \T_i\subt\Graded{\tau_i}{\GrDec{\change{\Rgr_i}}{\rgr\rmul\rgr_i}{\fgrades{\tau_i}}}\\
 \gamma'\ctxsum\gamma_1\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma
 }
@@ -310,6 +310,125 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\RT}{\gamma'}$, with $\produzioneinline{\RT}{\T\
 \end{small}
 \caption{Extended typing rules for expressions}
 \label{fig:ext-typing-exp} 
+\end{figure}
+
+\bez Extended typing rules for auxiliary structures are reported in \cref{fig:ext-typing-aux} for reader's convenience; they are as before, apart that grades are replaced by a/u pairs. \eez
+\begin{figure}
+\begin{small}
+\begin{math}
+\begin{array}{l}
+\NamedRule{t-ref}{}
+{ \TypingVal{\Sigma}{\CtxElem{\loc}{\grdec}}{\loc}{\Graded{\C}{\grdec}}}
+{\Sigma(\loc)=\C} 
+\\[3ex]
+\end{array}
+\end{math}
+\hrule 
+
+\begin{math}
+\begin{array}{l}
+\bez
+\NamedRule{t-env}{
+\TypingVal{\Sigma}{\sigma_i}{\val_i}{\T_i}\Space \forall i \in 1..n}
+{ \TypingEnv{\Sigma}{\sigma}{\EnvElem{\x_1}{\rgr_1}{\val_1},\ldots,\EnvElem{\x_n}{\rgr_n}{\val_n}}{\Gamma}{\gamma}}
+{ 
+\Gamma=\CtxElem{\x_1}{\tau_1},\ldots,\CtxElem{\x_n}{\tau_n}\\
+\gamma= \CtxElem{\x_1}{\GrDec{\change{\Rgr_1}}{\rgr_1}{\varphi_1}},\ldots,\CtxElem{\x_n}{\GrDec{\change{\Rgr_n}}{\rgr_n}{\varphi_n}}\\
+\sigma=\sigma_1 \ctxsum \ldots \ctxsum\sigma_n\\
+  \T_i\rord\Graded{\tau_i}{\GrDec{\change{\Rgr_i}}{\rgr_i}{\varphi_i}}\ \forall i\in 1..n
+}
+\eez
+\\[7ex]
+\bez
+\NamedRule{t-obj}{\TypingVal{\Sigma}{\sigma_i}{\val_i}{\T_i}\ \forall i\in 1..n}
+{
+\TypingObj{\Sigma}{\sigma_1 \ctxsum \ldots \ctxsum\sigma_n}{\Obj{\C}{\GradedValInd{\val}{1}{\rgr},\ldots,\GradedValInd{\val}{n}{\rgr}}}
+{\AUGraded{\C}{\change{\Rgr}}{\rgr}{\fgrades{\C}}}
+}
+{  
+\fields{\C}=\Field{\tau_1}{{\PairGr{\change{\Rgr_1}}{\rgr_1}}}{\f_1} \ldots \Field{\tau_n}{{\PairGr{\change{\Rgr_n}}{\rgr_n}}}{\f_n}\\
+\T_i\subt\Graded{\tau_i}{\UGrDec{\rgr\rmul(\PairGr{\Rgr_i}{\rgr_i})}{\fgrades{\tau_i}}}\Space\forall i\in 1..n
+}
+\eez
+\\[5ex]
+\bez
+\NamedRule{t-mem}{
+\TypingObj{\Sigma}{\sigma_i}{\obj_i}{\Graded{\C_i}{\grdec_i}}\Space \forall i \in 1..n}
+{
+\TypingMem{\Sigma}{\sigma}{\mem}
+}{\mem=\MemElem{\loc_1}{\obj_1},\ldots,\MemElem{\loc_n}{\obj_n}\\
+\sigma\ctxsum\sigma_1\ctxsum\ldots\ctxsum\sigma_n\ctxord\CtxElem{\iota_1}{\grdec_1},\ldots,\CtxElem{\iota_n}{\grdec_n}
+}
+\eez
+\\[3ex]
+\end{array}
+\end{math}
+\hrule 
+\begin{math}
+\begin{array}{l}
+\\
+\bez
+\NamedRule{t-pure-conf}
+{
+\TypingVExp{\Gamma}{\gamma}{\ve}{\T}\BigSpace\TypingEnv{\Sigma}{\sigma}{\env}{\Gamma}{\gamma'}
+}
+{
+\TypingPureConf{\Gamma}{\Sigma}{\gamma}{\sigma}{\gammaExternal}{\VConf{\ve}{\env}}{\T}
+}
+{\gamma\ctxsum\gammaExternal\rord\gamma'
+}
+\eez
+\\[5ex]
+\bez
+\NamedRule{t-pure-res}
+{
+\begin{array}{l}
+\TypingVal{\Sigma}{\sigma}{\val}{\T'}\BigSpace
+\TypingEnv{\Sigma}{\sigma'}{\env}{\Gamma}{\gamma}
+\end{array}
+}
+{
+\TypingPureConf{\Gamma}{\Sigma}{\gamma}{\sigma\ctxsum\sigma'}{\gammaExternal}{\VConf{\val}{\env}}{\T}
+}
+{
+\gammaExternal\ctxord\gamma\\
+\T'\subt\T
+}
+\eez
+\\[5ex]
+\bez
+\NamedRule{t-conf}
+{
+\TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}\BigSpace
+\TypingEnv{\Sigma}{\sigma}{\env}{\Gamma}{\gamma''}\BigSpace
+\TypingMem{\Sigma}{\sigma}{\mem}
+}
+{
+\TypingConf{\Gamma}{\Sigma}{\gamma}{\sigma}{\Conf{\e}{\env}{\mem}}{\T}{\gamma'}
+}
+{\gamma\ctxord\gamma''
+}
+\eez
+\\[5ex]
+\bez
+\NamedRule{t-res}
+{
+\TypingVal{\Sigma}{\sigma}{\val}{\T'}\BigSpace
+\TypingEnv{\Sigma}{\sigma'}{\env}{\Gamma}{\gamma}\BigSpace
+\TypingMem{\Sigma}{\sigma\ctxsum\sigma'}{\mem}
+}
+{
+\TypingRes{\Gamma}{\Sigma}{\gamma}{\sigma\ctxsum\sigma'}{\gammaExternal}{\Conf{\val}{\env}{\mem}}{\T}
+}
+{
+\gammaExternal\ctxord\gamma\\
+\T'\subt\T
+}
+\eez
+\end{array}
+\end{math}
+\end{small}
+\caption{Extended typing rules for auxiliary structures}\label{fig:ext-typing-aux}
 \end{figure}
 
 

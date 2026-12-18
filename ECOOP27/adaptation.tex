@@ -367,6 +367,7 @@ Finally, rules \refToRule{t-ret} and \refToRule{t-let} are analogous to those in
 \eez
 Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  \bez They use contexts of references, defined in \cref{fig:ctx-ref}, which are analogous to contexts of variables, with the same operations. \eez
 \begin{figure}
+\begin{small}
 \begin{math}
 \begin{array}{l}
 \NamedRule{t-ref}{}
@@ -415,8 +416,6 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  \bez 
 \end{array}
 \end{math}
 \hrule 
-
-
 \begin{math}
 \begin{array}{l}
 \\
@@ -468,7 +467,7 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  \bez 
 {
 \TypingVal{\Sigma}{\sigma}{\val}{\T'}\BigSpace
 \TypingEnv{\Sigma}{\sigma'}{\env}{\Gamma}{\gamma}\BigSpace
-\TypingMem{\Sigma}{\sigma'}{\mem}
+\TypingMem{\Sigma}{\sigma\ctxsum\sigma'}{\mem}
 }
 {
 \TypingRes{\Gamma}{\Sigma}{\gamma}{\sigma\ctxsum\sigma'}{\gammaExternal}{\Conf{\val}{\env}{\mem}}{\T}
@@ -480,7 +479,7 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  \bez 
 \eez
 \end{array}
 \end{math}
-
+\end{small}
 \caption{Typing rules for auxiliary structures}\label{fig:typing-aux}
 \end{figure}
 
