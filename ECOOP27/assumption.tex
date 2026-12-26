@@ -49,7 +49,7 @@ semantic judgment for configurations has shape $\reduce{\Conf{\e}{\env}{\mem}}{\
 { }
 { \reduce{\Conf{\FieldAccess{\x}{\f_k}}{\env}{\mem,\MemElem{\loc}{\obj}}}{\tgr}{\Conf{\val_k}{\env}{\mem,\MemElem{\loc}{\Subst{\obj}{\rgr'_k}{k}}}}}
 { \EnvElem{\x}{\rgr}{\loc}\in\env\\
-\obj=\Obj{\C}{\GradedValInd{\val}{1}{\rgr},\ldots,\GradedValInd{\val}{n}{\rgr}}\\
+\obj=\Obj{\C}{\ValIndGrade{\val}{1}{\rgr},\ldots,\ValIndGrade{\val}{n}{\rgr}}\\
   \fnames{\C}=\f_1\ldots\f_n\Space    k\in 1..n\\ 
 \rgr'_k\rsum\sgr\rord\rgr_k\\
 \tgr\rord\rgr\rmul\sgr
@@ -89,7 +89,7 @@ semantic judgment for configurations has shape $\reduce{\Conf{\e}{\env}{\mem}}{\
 \ldots\\
 \RedVal{\ve_n}{\env_{n}}{\rgr\rmul\rgr_n}{\val_n}{\env'}\\
 \end{array}}
-{ \reduce{\Conf{\New{\C}{\ve_1,\ldots,\ve_n}}{\env}{\mem}}{\rgr}{\Conf{\loc}{\env'}{\mem,\MemElem{\loc}{\Obj{\C}{\GradedValInd{\val}{1}{\rgr\rmul\rgr},\ldots,\GradedValInd{\val}{n}{\rgr\rmul\rgr}}}}}}
+{ \reduce{\Conf{\New{\C}{\ve_1,\ldots,\ve_n}}{\env}{\mem}}{\rgr}{\Conf{\loc}{\env'}{\mem,\MemElem{\loc}{\Obj{\C}{\ValIndGrade{\val}{1}{\rgr\rmul\rgr},\ldots,\ValIndGrade{\val}{n}{\rgr\rmul\rgr}}}}}}
 {
   \fnames{\C}=\f_1\ldots\f_n\\
 \loc\not\in\dom{\mem}
@@ -342,7 +342,7 @@ $\TypingExp{\Gamma}{\gamma}{\e}{\RT}{\gamma'}$, with $\produzioneinline{\RT}{\T\
 \bez
 \NamedRule{t-obj}{\TypingVal{\Sigma}{\sigma_i}{\val_i}{\T_i}\ \forall i\in 1..n}
 {
-\TypingObj{\Sigma}{\sigma_1 \ctxsum \ldots \ctxsum\sigma_n}{\Obj{\C}{\GradedValInd{\val}{1}{\rgr},\ldots,\GradedValInd{\val}{n}{\rgr}}}
+\TypingObj{\Sigma}{\sigma_1 \ctxsum \ldots \ctxsum\sigma_n}{\Obj{\C}{\ValIndGrade{\val}{1}{\rgr},\ldots,\ValIndGrade{\val}{n}{\rgr}}}
 {\AUGraded{\C}{\change{\Rgr}}{\rgr}{\fgrades{\C}}}
 }
 {  

@@ -158,8 +158,9 @@
 \newcommand{\locSec} {\lambda} %metavariabile locazioni
 \newcommand{\val}{\mathbf{v}}%metavariabile valori finali
 \newcommand{\obj}{\mvar{o}}
-\newcommand{\Obj}[2]{[#2]^#1}
-\newcommand{\GradedValInd}[3]{#1_{#2}^{#3_{#2}}}
+\newcommand{\Obj}[2]{[#2]^{#1}}
+\newcommand{\ValGrade}[2]{#1^{#2}}
+\newcommand{\ValIndGrade}[3]{#1_{#2}^{#3_{#2}}}
 \newcommand{\env}{\rho}
 \newcommand{\EnvElem}[3]{#1\mapsto\Pair{#2}{#3}}
 \newcommand{\mem}{\mu}
@@ -173,6 +174,12 @@
 \newcommand{\RedVal}[5]{\reduce{\VConf{#1}{#2}}{#3}{\VConf{#4}{#5}}}
 \newcommand{\Red}[7]{\reduce{\Conf{#1}{#2}{#3}}{#4}{\Conf{#5}{#6}{#7}}}
 \newcommand{\Subst}[3]{#1[#2/#3]}
+
+%esempi
+\newcommand{\Att}{\texttt{A}}
+\newcommand{\Btt}{\texttt{B}}
+\newcommand{\Ctt}{\texttt{C}}
+\newcommand{\ftt}{\texttt{f}}
 
 % contexts 
 \newcommand{\ctxsum}{\rsum}

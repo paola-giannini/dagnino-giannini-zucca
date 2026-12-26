@@ -21,12 +21,12 @@ We write $\vs$ as  a  metavariable for $\ve_1, \ldots, \ve_n$, $n\geq 0$, and an
 
 To keep the technical treatment simpler, we omit primitive constructs and types, hence value expressions are just variables, and non-graded types are just class names. \EZComm{dire da qualche parte come includere tipi primitivi} However, we keep two distinct metavariables and use $\x$ and $\C$ where a variable/class name is strictly needed.
 
-Expressions include field access, method invocation, and object creation.  Moreover, we consider the standard constructs of fine-grain style, $\terminale{return}$ embedding value expressions into expressions, and $\terminale{let-in}$ expressing sequential composition with value-passing. \bez We write $\Seq{\e}{\e'}$ for $\Let{\x}{\e}{\e'}$ when $\x\not\in\fv{\e'}$.  \eez
+Expressions include field access, method invocation, and object creation.  Moreover, we consider the standard constructs of fine-grain style, $\terminale{return}$ embedding value expressions into expressions, and $\terminale{let-in}$ expressing sequential composition with value-passing.  We write $\Seq{\e}{\e'}$ for $\Let{\x}{\e}{\e'}$ when $\x\not\in\fv{\e'}$.  
 
 Types are \emph{graded}, that is, equipped with a \emph{grade decoration} $\grdec$, which will be detailed in \cref{sect:typesystem}.
 
 To be concise, we omit the syntax of the class table, which is  
-standard, apart that field declarations specify, besides a type, a \bez usage grade, and method headers specify, besides the parameters with their types and the return type, the grade decoration for the implicit $\this$ parameter, and the grade decorations for the parameters after method's execution. \eez
+standard, apart that field declarations specify, besides a type, a  usage grade, and method headers specify, besides the parameters with their types and the return type, the grade decoration for the implicit $\this$ parameter, and the grade decorations for the parameters after method's execution. 
 
 Instead, the class table is abstractly modeled by the functions extracting the information needed by the semantics and type system, respectively, as detailed in the following.
 
@@ -36,7 +36,7 @@ The operational semantics assumes \emph{references} (object unique identifiers) 
 \begin{grammatica}
 \produzione{\val}{\loc}{value}\\
 \produzione{\env}{\EnvElem{\x_1}{\rgr_1}{\loc_1},\ldots,\EnvElem{\x_n}{\rgr_n}{\loc_n}}{environment}\\
-\produzione{\obj}{\Obj{\C}{\GradedValInd{\val}{1}{\rgr},\ldots,\GradedValInd{\val}{n}{\rgr}}}{object state}\\
+\produzione{\obj}{\Obj{\C}{\ValIndGrade{\val}{1}{\rgr},\ldots,\ValIndGrade{\val}{n}{\rgr}}}{object state}\\
 \produzione{\mem}{\MemElem{\loc_1}{\obj_1},\ldots,\MemElem{\loc_n}{\obj_n}}{memory}\\
 \produzione{\conf}{\Conf{\e}{\env}{\mem}}{configuration}\\
 \produzione{\vconf}{\Conf{\val}{\env}{\mem}}{result}
@@ -46,7 +46,7 @@ The operational semantics assumes \emph{references} (object unique identifiers) 
 \end{figure}
 
 Since we omit primitive constructs and types, values produced by the evaluation are just references. However, as before, we keep two distinct metavariables and use $\loc$ where a reference is strictly needed.
-Environments are (sequences denoting) finite maps from variables into \bez pairs of usage grades and values. We write $\dom{\env}$ for the domain of $\env$, and analogously for other maps. \eez Memories are (sequences denoting) finite maps from references into \emph{object states}. Object states are sequences of \bez pairs of usage grades and values\eez, decorated with the class of the object. Configurations are triples consisting of an expression, an environment, and a memory, and results are analogous, apart that the first component is a value.
+Environments are (sequences denoting) finite maps from variables into  pairs of usage grades and values. We write $\dom{\env}$ for the domain of $\env$, and analogously for other maps.  Memories are (sequences denoting) finite maps from references into \emph{object states}. Object states are sequences of  pairs of usage grades and values, decorated with the class of the object. Configurations are triples consisting of an expression, an environment, and a memory, and results are analogous, apart that the first component is a value.
 
 The resource-aware semantics is similar to  previous work \cite{ChoudhuryEEW21,BianchiniDGZ23ecoop,BianchiniDGZ23oopsla}: evaluation takes place in an environment of available resources, variable occurrences are replaced one at a time, by consuming some amount of their grade, and, if the required amount is not available, evaluation is stuck. Finally, the reduction relation is indexed by a grade $\rgr$, which will be the grade of the result, if any. 
 
@@ -80,7 +80,7 @@ $\RedVal{\ve}{\env}{\rgr}{\val}{\env'}$. As discussed in \cite{BianchiniDGZ23oop
 { }
 { \reduce{\Conf{\FieldAccess{\x}{\f_k}}{\env}{\mem,\MemElem{\loc}{\obj}}}{\tgr}{\Conf{\val_k}{\env}{\mem,\MemElem{\loc}{\Subst{\obj}{\rgr'_k}{k}}}}}
 { \EnvElem{\x}{\rgr}{\loc}\in\env\\
-\obj=\Obj{\C}{\GradedValInd{\val}{1}{\rgr},\ldots,\GradedValInd{\val}{n}{\rgr}}\\
+\obj=\Obj{\C}{\ValIndGrade{\val}{1}{\rgr},\ldots,\ValIndGrade{\val}{n}{\rgr}}\\
   \fnames{\C}=\f_1\ldots\f_n\Space    k\in 1..n\\ 
 \rgr'_k\rsum\sgr\rord\rgr_k\\
 \tgr\rord\rgr\rmul\sgr
@@ -107,7 +107,7 @@ $\RedVal{\ve}{\env}{\rgr}{\val}{\env'}$. As discussed in \cite{BianchiniDGZ23oop
 \ldots\\
 \RedVal{\ve_n}{\env_{n}}{\rgr\rmul\rgr_n}{\val_n}{\env'}\\
 \end{array}}
-{ \reduce{\Conf{\New{\C}{\ve_1,\ldots,\ve_n}}{\env}{\mem}}{\rgr}{\Conf{\loc}{\env'}{\mem,\MemElem{\loc}{\Obj{\C}{\GradedValInd{\val}{1}{\rgr\rmul\rgr},\ldots,\GradedValInd{\val}{n}{\rgr\rmul\rgr}}}}}}
+{ \reduce{\Conf{\New{\C}{\ve_1,\ldots,\ve_n}}{\env}{\mem}}{\rgr}{\Conf{\loc}{\env'}{\mem,\MemElem{\loc}{\Obj{\C}{\ValIndGrade{\val}{1}{\rgr\rmul\rgr},\ldots,\ValIndGrade{\val}{n}{\rgr\rmul\rgr}}}}}}
 {
   \fnames{\C}=\f_1\ldots\f_n\\
 \loc\not\in\dom{\mem}
@@ -140,33 +140,33 @@ The grade $\rgr$ of the variable decreases to $\rgr'$, consuming an amount (owne
 In the expressions which specify a receiver, that is, in rules \refToRule{field-access} and \refToRule{invk}, the receiver should denote a reference in the current memory. If the reference is \emph{dangling}, that is, undefined in the current memory, then reduction is stuck. 
 
 Rule \refToRule{field-access} checks that the object state has as many fields as those of the object's class, including one with the specified name (second and third side condition). 
-Some amount (ownership) $\sgr$ of the resource contained in the field is consumed, and reduction is stuck if the current amount is not enough (fourth side condition). The result is produced with a reduction grade being (overapproximated by) the product of the object's grade with the consumed amount (last side condition). \bez In other words, a part \EZComm{collegamento con fractional permissions} of the ownership of the resource is transferred from the object to the result. \bez
+Some amount (ownership) $\sgr$ of the resource contained in the field is consumed, and reduction is stuck if the current amount is not enough (fourth side condition). The result is produced with a reduction grade being (overapproximated by) the product of the object's grade with the consumed amount (last side condition).  In other words, a part \EZComm{collegamento con fractional permissions} of the ownership of the resource is transferred from the object to the result. 
 We write $\Subst{\obj}{\rgr}{k}$ for the object obtained from $\obj$ by replacing the grade of the $k$-th field with $\rgr$.
-\eez
 
-\eez
+
+
 
 In rule \refToRule{invk}, method look-up is performed for the specified name. If a method is found, and parameters are as many as arguments, then the method body is evaluated in an environment enriched by associating to each method's parameter, including the implicit parameter $\this$, the usage grade and value denoted by the corresponding argument. To avoid clashes, parameter names are replaced by fresh variables.  
-\bez After method's execution, such fresh variables are renamed back to the corresponding argument variables. In this way, \eez residual availability of the denoted reference after method's execution is retrieved. 
-\bez
+ After method's execution, such fresh variables are renamed back to the corresponding argument variables. In this way,  residual availability of the denoted reference after method's execution is retrieved. 
+
 The notation $\Subst{\env}{\ve}{\x}$ means $\env$ when $\ve$ is not a variable, otherwise is defined in the cases  shown below. \EZComm{si potrebbe passare al metodo solo ambiente con i parametri fresh}
 \begin{quote}
 $\Subst{(\EnvElem{\x}{\rgr}{\loc},\env)}{\y}{\x}=\EnvElem{\y}{\rgr}{\loc},\env$ if $\y\not\in\dom{\env}$\\
 $\Subst{(\EnvElem{\x}{\rgr}{\loc},\EnvElem{\y}{\sgr}{\loc},\env)}{\y}{\x}=\EnvElem{\y}{\rgr\rsum\sgr}{\loc},\env$
 \end{quote}
-\eez
+
 
 Rule \refToRule{new} checks that the constructor invocation has as many arguments as the fields of the object's class (first side condition). 
-A fresh object identifier (reference) is added in memory. Each field of the object state is initialized with the corresponding argument, which should be produced  with a \bez multiple of the grade of the object. \EZComm{da spiegare} \eez
+A fresh object identifier (reference) is added in memory. Each field of the object state is initialized with the corresponding argument, which should be produced  with a  multiple of the grade of the object. \EZComm{da spiegare} 
 
 Finally, rules \refToRule{ret} and \refToRule{let} are the standard ones in resource-aware calculi, see, e.g., \cite{BianchiniDGZ23oopsla}. In rule \refToRule{ret}, the evaluation grade of the value expression should be enough to cover the current evaluation grade.
-In rule \refToRule{let}, the two subterms are evaluated sequentially, the latter in an environment where the local variable has been added  as available resource, modulo renaming to avoid clashes, with the \bez usage grade and value \eez obtained by the evaluation of the first subterm.
+In rule \refToRule{let}, the two subterms are evaluated sequentially, the latter in an environment where the local variable has been added  as available resource, modulo renaming to avoid clashes, with the  usage grade and value  obtained by the evaluation of the first subterm.
   
-\bez As customary in resource-aware semantics, evaluation can get stuck (formally, no judgment can be derived), besides when a typing error occurs, when some resource is exhausted. 
+ As customary in resource-aware semantics, evaluation can get stuck (formally, no judgment can be derived), besides when a typing error occurs, when some resource is exhausted. 
 Here this may happen, in addition to the typical case when a variable occurrence is evaluated, shown in rule \refToRule{var}, also when a field access is evaluated and the ownership of the receiver is not enough, see rule \refToRule{field-access}. Resource-aware type systems, as that presented in the following section, employ \emph{usage grades} to prevent, besides typing errors, stuckness due to resource exhaustion. Moreover, in the imperative context, evaluation can get stuck when the object state associated to a reference needs to be retrieved and such object does not exist, that is, the reference is dangling, see rules \refToRule{field-access} and \refToRule{invk}. In \cref{sect:ext-typesystem} we will see how a type system equipped with \emph{assumption grades} can prevent such last situation. 
 
 Finally, note that reduction is non-deterministic, since, when  a resource is needed, it can be consumed in different ways; hence, soundness of the type system is \emph{soundness-may}, meaning that \emph{there exists} a computation which does not get stuck. 
-\eez
+
 
 \subsection{Resource-aware type system}\label{sect:typesystem}
  Grade decorations and contexts are defined in \cref{fig:ctx}.
@@ -209,7 +209,7 @@ $\gamma\ctxsum\emptyset=\gamma$\\
 $(\CtxElem{\x}{\grdec}, \Gamma_1)\ctxsum\Gamma_2=\CtxElem{\x}{\grdec},(\Gamma_1\ctxsum\Gamma_2)$ if $\x\not\in\dom{\Gamma_2}$
 \end{quote}
 
-\bez
+
 \item[Subtyping of grade decorations] The relation $\grdec\rord\grdec'$ is defined by
 \begin{quote}
 $\UGrDec{\rgr_1}{\FieldUGrade{\f_1}{\sgr_1}\ldots\FieldUGrade{\f_n}{\sgr_n}}\rord\UGrDec{\rgr_2}{\FieldUGrade{\f_1}{\sgr'_1}\ldots\FieldUGrade{\f_n}{\sgr'_n}}$ if 
@@ -223,35 +223,35 @@ $\Graded{\tau_1}{\grdec_1}\subt\Graded{\tau_2}{\grdec_2}$ if $\tau_1\subt\tau_2$
 where $\subt$ is the subtyping relation on non-graded types, being, on class names, the reflexive and transitive closure of the $\aux{extends}$ relation. 
 
 We also write $\Graded{\tau_1}{\rgr_1}\subt\Graded{\tau_2}{\rgr_2}$ if $\tau_1\subt\tau_2$ and $\rgr_2\rord\rgr_1$. 
-\eez
+
 
 \item[Weakening]  The relation $\gamma\ctxord\gamma'$ is defined by
 \begin{quote}
 $\emptyset\ctxord\gamma$\\
-\bez
+
 $\gamma\ctxord(\CtxElem{\x}{\grdec}, \gamma')$ if $\x\notin \dom{\gamma}$ and $\gamma \ctxord \gamma'$\\
 $(\CtxElem{\x}{\grdec_1},\gamma) \ctxord (\CtxElem{\x}{\grdec_2}, \gamma')$ if $\grdec_1\rord\grdec_2$ and $\gamma \ctxord \gamma'$
-\eez
+
 \end{quote}
 \end{description}
  We briefly discuss the above definitions. \EZComm{da fare}
  
 Analogously to the resource-aware semantics, typechecking needs information from the class table, as modeled by the following functions:
 \begin{itemize}
-\item $\fields{\C}$ gives, for each class $\C$, the sequence $\Field{\tau_1}{{\rgr_1}}{\f_1} \ldots \Field{\tau_n}{{\rgr_n}}{\f_n}$ of its fields with their types and usage grades\bez; we also write $\fgrades{\C}$ for the field grades of $\C$\eez, that is, $\fgrades{\C}={\FieldUGrade{\f_1}{\rgr_1}\ldots\FieldUGrade{\f_n}{\rgr_n}}$ if $\fields{\C}=\Field{\tau_1}{{\rgr_1}}{\f_1} \ldots \Field{\tau_n}{{\rgr_n}}{\f_n}$
+\item $\fields{\C}$ gives, for each class $\C$, the sequence $\Field{\tau_1}{{\rgr_1}}{\f_1} \ldots \Field{\tau_n}{{\rgr_n}}{\f_n}$ of its fields with their types and usage grades; we also write $\fgrades{\C}$ for the field grades of $\C$, that is, $\fgrades{\C}={\FieldUGrade{\f_1}{\rgr_1}\ldots\FieldUGrade{\f_n}{\rgr_n}}$ if $\fields{\C}=\Field{\tau_1}{{\rgr_1}}{\f_1} \ldots \Field{\tau_n}{{\rgr_n}}{\f_n}$
 \item  
 $\mtype{\C}{\m}$ gives, for each method $\m$ of class $\C$, the tuple 
 \begin{quote}
 $\mType{\grdec_0}{\T_1\ldots\T_n}{\T}{\grdec_0'\ldots\grdec_n'}$
 \end{quote}
-\bez consisting of the grade decoration for the implicit parameter $\this$, the parameter types, the result type, and the grade decorations of the parameters \eez after method's execution
+ consisting of the grade decoration for the implicit parameter $\this$, the parameter types, the result type, and the grade decorations of the parameters  after method's execution
 \end{itemize}
 
 The judgment for value expressions has shape $\TypingVExp{\Gamma}{\gamma}{\ve}{\T}$. 	
 The judgment for expressions has shape 
 $\TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}$, where $\gamma$ and $\gamma'$ model the resources available (the ownership of the resources) before and after evaluating $\e$, respectively. 
 \EZComm{far notare approccio non sottostrutturale e spiegare il motivo} 
-\bez
+
 In both such judgments, we assume $\gamma$ to \emph{agree with} $\Gamma$, written $\OK{\Gamma}{\gamma}$, as defined below.
 
 \begin{quote}
@@ -261,7 +261,7 @@ $\fields{\C}=\Field{\tau_1}{{\sgr_1}}{\f_1} \ldots \Field{\tau_m}{{\sgr_m}}{\f_m
 \end{quote}
  \EZComm{forse non serve poter avere campi aggiuntivi e il vincolo sui gradi}
 
-\eez
+
 The typing rules are given  in \cref{fig:typing-exp}.  
 \begin{figure}
 \begin{small}
@@ -291,14 +291,14 @@ The typing rules are given  in \cref{fig:typing-exp}.
 \rgr_i'\rsum\sgr\rord\rgr_i}
 \\[7ex]
 \NamedRule{t-invk}
-{\TypingVExp{\Gamma}{\gamma_0}{\x}{\Graded{\C}{\grdec_0}}\BigSpace\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\bez\T_i\eez}\ \Space i\in 1..n}
+{\TypingVExp{\Gamma}{\gamma_0}{\x}{\Graded{\C}{\grdec_0}}\BigSpace\TypingVExp{\Gamma}{\gamma_i}{\ve_i}{\T_i}\ \Space i\in 1..n}
 {\TypingExp{\Gamma}{\gamma}
 {\MethCall{\x}{\m}{\ve_1,\ldots,\ve_n}}{\T}
 {\gamma'\ctxsum\gamma''}}
 {
 \Gamma(\x)=\C\\
-\bez\mtype{\C}{\m}=\mType{\grdec'_0}{\T_1\ldots\T_n}{\T}{\grdec_0'\ldots\grdec_n'}\eez\\
-\bez\grdec_0\subt\grdec'_0\BigSpace\T_i\subt\T'_i\Space\forall i\in 1..n\eez\\
+\mtype{\C}{\m}=\mType{\grdec'_0}{\T_1\ldots\T_n}{\T}{\grdec_0'\ldots\grdec_n'}\\
+\grdec_0\subt\grdec'_0\BigSpace\T_i\subt\T'_i\Space\forall i\in 1..n\\
 \gamma''=\CtxElem{\x}{\grdec'_0}\ctxSum\sum_{i\ s.t. \ve_i=\x_i}\CtxElem{\x_i}{\grdec'_i}\\
 \gamma'\ctxsum\gamma_0\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma
 }
@@ -314,7 +314,7 @@ The typing rules are given  in \cref{fig:typing-exp}.
 }
 {
 \fields{\C}=\Field{\tau_1}{{\rgr_1}}{\f_1} \ldots \Field{\tau_n}{{\rgr_n}}{\f_n}\ \Space i\in 1..n\\
-\bez\T_i\subt\Graded{\tau_i}{\UGrDec{\rgr\rmul\rgr_i}{\fgrades{\tau_i}}}\Space\forall i\in 1..n\eez\\
+\T_i\subt\Graded{\tau_i}{\UGrDec{\rgr\rmul\rgr_i}{\fgrades{\tau_i}}}\Space\forall i\in 1..n\\
 \gamma'\ctxsum\gamma_1\ctxsum\ldots\ctxsum\gamma_n\ctxord\gamma
 }
 \\[5ex]
@@ -343,7 +343,7 @@ Rule \refToRule{t-var} is standard.
 \refToRule{t-field-access} handles \emph{indirect usage}. 
 The receiver's class should have a field with the specified name (first and second side condition). 
 The availability of the resource denoted by $\FieldAccess{\x}{\f_i}$ is $\rgr_i$ before evaluating the field access. 
-\bez In other words, $\x$ has $\rgr_i$ ownership  through $\f_i$ of such resource. Some amount $\sgr$ is used to obtain the result, letting a residual availability $\rgr_i'$, and the initial availability should be enough to allow the usage.  
+ In other words, $\x$ has $\rgr_i$ ownership  through $\f_i$ of such resource. Some amount $\sgr$ is used to obtain the result, letting a residual availability $\rgr_i'$, and the initial availability should be enough to allow the usage.  
 In other words, a part $\sgr$ of the ownership is transferred from the receiver to the result. The availability of the result is obtained by \emph{multiplying} the grade of $\x$ with the used amount $\sgr$. That is, the receiver's grade acts as a scale factor, as will be illustrated by the examples in the following. The field grades of the result are those declared in its class.
 
 In rule \refToRule{t-invk}, the receiver's class should have a method with the specified name, and as many parameters as the arguments (first and second side condition). The grade decoration of the receiver and the types of the arguments should match those declared in the method (third side condition). \EZComm{da completare}
@@ -353,9 +353,9 @@ Rule \refToRule{t-new} checks that the constructor arguments are as many as the 
 Finally, rules \refToRule{t-ret} and \refToRule{t-let} are analogous to those in other resource-aware calculi, see, e.g., \cite{BianchiniDGZ23oopsla}. In rule \refToRule{t-res}, some amount of the resources is used to evaluate the value expression, letting a residual availability $\gamma'$, and the initial availability should be enough to allow the usage.  In rule \refToRule{t-let}, the usages of resources of the two subterms are composed sequentially; moreover, the result of the first subexpression is an additional resource in the environment for the second subexpression. 
 
 \EZComm{nella regola del let ci va weakening?}
-\eez
 
-\bez
+
+
 \begin{figure}[ht]
 \begin{grammatica} 
 \produzione{\Sigma}{\CtxElem{\x_1}{\tau_1}, \ldots, \CtxElem{\x_n}{\tau_n}}{type context of references}\\
@@ -364,8 +364,8 @@ Finally, rules \refToRule{t-ret} and \refToRule{t-let} are analogous to those in
 \caption{Contexts of references}
 \label{fig:ctx-ref}
 \end{figure}
-\eez
-Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  \bez They use contexts of references, defined in \cref{fig:ctx-ref}, which are analogous to contexts of variables, with the same operations. \eez
+
+Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.   They use contexts of references, defined in \cref{fig:ctx-ref}, which are analogous to contexts of variables, with the same operations. 
 \begin{figure}
 \begin{small}
 \begin{math}
@@ -380,7 +380,7 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  \bez 
 
 \begin{math}
 \begin{array}{l}
-\bez
+
 \NamedRule{t-env}{
 \TypingVal{\Sigma}{\sigma_i}{\val_i}{\T_i}\Space \forall i \in 1..n}
 { \TypingEnv{\Sigma}{\sigma}{\EnvElem{\x_1}{\rgr_1}{\val_1},\ldots,\EnvElem{\x_n}{\rgr_n}{\val_n}}{\Gamma}{\gamma}}
@@ -390,20 +390,20 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  \bez 
 \sigma=\sigma_1 \ctxsum \ldots \ctxsum\sigma_n\\
   \T_i\rord\Graded{\tau_i}{\UGrDec{\rgr_i}{\varphi_i}}\ \forall i\in 1..n
 }
-\eez
+
 \\[7ex]
-\bez
+
 \NamedRule{t-obj}{\TypingVal{\Sigma}{\sigma_i}{\val_i}{\T_i}}
 {
-\TypingObj{\Sigma}{\sigma_1 \ctxsum \ldots \ctxsum\sigma_n}{\Obj{\C}{\GradedValInd{\val}{1}{\rgr},\ldots,\GradedValInd{\val}{n}{\rgr}}}{\Graded{\C}{\UGrDec{\rgr}{\fgrades{\C}}}}
+\TypingObj{\Sigma}{\sigma_1 \ctxsum \ldots \ctxsum\sigma_n}{\Obj{\C}{\ValIndGrade{\val}{1}{\rgr},\ldots,\ValIndGrade{\val}{n}{\rgr}}}{\Graded{\C}{\UGrDec{\rgr}{\fgrades{\C}}}}
 }
 {  
 \fields{\C}=\Field{\tau_1}{{\rgr_1}}{\f_1} \ldots \Field{\tau_n}{{\rgr_n}}{\f_n}\ \Space\fgrades{\tau'_i}\Space i\in 1..n\\
 \T_i\subt\Graded{\tau_i}{\UGrDec{\rgr\rmul\rgr_i}{\fgrades{\tau_i}}}\Space\forall i\in 1..n
 }
-\eez
+
 \\[5ex]
-\bez
+
 \NamedRule{t-mem}{
 \TypingObj{\Sigma}{\sigma_i}{\obj_i}{\Graded{\C_i}{\grdec_i}}\Space \forall i \in 1..n}
 {
@@ -411,7 +411,7 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  \bez 
 }{\mem=\MemElem{\loc_1}{\obj_1},\ldots,\MemElem{\loc_n}{\obj_n}\\
 \sigma\ctxsum\sigma_1\ctxsum\ldots\ctxsum\sigma_n\ctxord\CtxElem{\iota_1}{\grdec_1},\ldots,\CtxElem{\iota_n}{\grdec_n}
 }
-\eez
+
 \\[3ex]
 \end{array}
 \end{math}
@@ -419,7 +419,7 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  \bez 
 \begin{math}
 \begin{array}{l}
 \\
-\bez
+
 \NamedRule{t-pure-conf}
 {
 \TypingVExp{\Gamma}{\gamma}{\ve}{\T}\BigSpace\TypingEnv{\Sigma}{\sigma}{\env}{\Gamma}{\gamma'}
@@ -429,9 +429,9 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  \bez 
 }
 {\gamma\ctxsum\gammaExternal\rord\gamma'
 }
-\eez
+
 \\[5ex]
-\bez
+
 \NamedRule{t-pure-res}
 {
 \begin{array}{l}
@@ -446,9 +446,9 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  \bez 
 \gammaExternal\ctxord\gamma\\
 \T'\subt\T
 }
-\eez
+
 \\[5ex]
-\bez
+
 \NamedRule{t-conf}
 {
 \TypingExp{\Gamma}{\gamma}{\e}{\T}{\gamma'}\BigSpace
@@ -460,9 +460,9 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  \bez 
 }
 {\gamma\ctxord\gamma''
 }
-\eez
+
 \\[5ex]
-\bez
+
 \NamedRule{t-res}
 {
 \TypingVal{\Sigma}{\sigma}{\val}{\T'}\BigSpace
@@ -476,14 +476,14 @@ Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.  \bez 
 \gammaExternal\ctxord\gamma\\
 \T'\subt\T
 }
-\eez
+
 \end{array}
 \end{math}
 \end{small}
 \caption{Typing rules for auxiliary structures}\label{fig:typing-aux}
 \end{figure}
 
-\bez The typing judgment for values has shape $\TypingVal{\Sigma}{\sigma}{\val}{\T}$. Typing rule \refToRule{t-ref} is analogous to \refToRule{t-var}, apart that context of references are used. 
+ The typing judgment for values has shape $\TypingVal{\Sigma}{\sigma}{\val}{\T}$. Typing rule \refToRule{t-ref} is analogous to \refToRule{t-var}, apart that context of references are used. 
   
 The typing judgment for environments has shape $\TypingEnv{\Sigma}{\sigma}{\env}{\Gamma}{\gamma}$. As shown in rule \mbox{\refToRule{t-env}}, $\Gamma$ and $\gamma$ are the type and grade contexts which can be \emph{assigned} to the environment, in the sense that the variables and their usage grades are exactly those in the environment. On the other hand, $\Sigma$ and $\sigma$ are the contexts of references \emph{needed} for that, the latter obtained by summing those needed, for each variable, to assign to its value a subtype of that in the context assigned to the environment. 
 
@@ -512,39 +512,66 @@ $\TypingRes{\Gamma}{\Sigma}{\gamma}{\sigma}{\gammaExternal}{\Conf{\val}{\env}{\m
 $, respectively. 
 These rules are analogous to those above, apart that there is an additional component, the memory. 
 %Analogously to the environment, for the memory as well we only need to consider a portion, notably only the \emph{observable} references. That is, those which are either denoted by a variable in the restricted environment, or, in the case of \refToRule{t-res}, in the (context needed to typecheck) the final value. Indeed, the remaining part of the memory is useless, and could be safely removed. \EZComm{spiegare meglio}
-\eez
+
 
 \subsection{Examples} 
 \EZComm{appena iniziati}
 
+\bez
 \begin{example}
-Consider the grade algebra of extended natural numbers and the following classes.
+Consider the grade algebra of extended natural numbers, the following classes.
 
 \begin{lstlisting}
 class A {}
 class B { A$^2$ f;}
 class C { B$^2$ f; }
-
-let x0 = new A() in 
-//x0 : 8
-  let x1 = new B(x0) in
-// x1: 4{f:2}
-    let x = new C(x1) in e
 \end{lstlisting}
-\end{example}
+the environment $\env=\EnvElem{\x}{2}{\loc}$, and the memory 
+$\mem=\MemElem{\loc}{\Obj{\Ctt}{\ValGrade{\locPrime}{2}}},\MemElem{\locPrime}{\Obj{\Btt}{\ValGrade{\locSec}{2}}},\MemElem{\locSec}{\Obj{\Att}{}}$.
 
-%let x0 = new A() in // sia i0 il reference creato qui
-%// qui ho per esempio x0 : A^8 otto accessi a i0, tutti da x0
-%let x1 = new B(x0) in // sia i1 il reference creato qui 
-%// qui ho x1 : B^4{f:2} ora ho 4 accessi a i1 da x1 e 8 accessi a i0 da x1.f
-%let x = new C(x1) in 
-%// qui ho x : C^2{f:2} ora ho 4 accessi a i1 da x.f e 8 accessi a i0 da x.f.f 
-%
-%se ora faccio
-%
-%a) let y = x.f 
-%// qui ho x : C^2{f:1}, y : B^2{f:2} ora ho due accessi a i1 da x.f e due da y
-%// ho anche 4 accessi a i0 da x.f.f e 4 da y.f sposto ownership di tutto il ROG
+Intuitively, in this environment and memory $\loc$ can only be accessed through $\x$ with an availability of $2$, $\locPrime$ can only be accessed through $\FieldAccess{\x}{\ftt}$ with an availability of $4$, and $\locSec$ can only be accessed through $\FieldAccess{\FieldAccess{\x}{\ftt}}{\ftt}$ with an availability of $8$. Notably, $\x$ is the owner of the three references. 
+
+Set $\conf=\Conf{\Let{\y}{\FieldAccess{\x}{\f}}{\e}}{\env}{\mem}$. Here, a fraction of the ownership of $\locPrime$ is moved to $\y$, as shown below.
+\begin{quote}
+\begin{math}
+\NamedRule{let}{
+ \begin{array}{l}
+\NamedRule{field-access}
+{ }
+{ \reduce{\Conf{\FieldAccess{\x}{\ftt}}{\env}{\mem}}{2}{\Conf{\locPrime}{\env}{\mem'}}}
+{ \mem'=\MemElem{\loc}{\Obj{\Ctt}{\ValGrade{\locPrime}{1}}},\MemElem{\locPrime}{\Obj{\Btt}{\ValGrade{\locSec}{2}}},\MemElem{\locSec}{\Obj{\Att}{}}\\
+1\rsum 1\rord 2\\
+2\rord 2\rmul 1
+}
+   \\ 
+  \reduce{\Conf{\e}{\env,\EnvElem{\y}{2}{\locPrime}}{\mem'}}{\rgr}{\vconf}
+  \end{array}
+}{ \reduce{\Conf{\Let{\y}{\FieldAccess{\x}{\ftt}}{\e}}{\env}{\mem}}{\rgr}{\vconf} }
+{}
+\end{math}
+\end{quote}
+Now, $\locPrime$ can  be accessed through $\FieldAccess{\x}{\ftt}$ with an availability of $2$, and through $\y$ with an availability of $2$; $\locSec$ can  be accessed through $\FieldAccess{\FieldAccess{\x}{\ftt}}{\ftt}$ with an availability of $4$, and through $\FieldAccess{\y}{\ftt}$ with an availability of $4$. Note that the ownership of the whole reachable object graph from $\locPrime$ is moved. 
+
+Consider now $\conf'=\Conf{\Let{\y}{\Return{\x}}{\e}}{\env}{\mem}$. Here, a fraction of the ownership of $\loc$ is moved to $\y$, as shown below. 
+\begin{quote}
+\begin{math}
+\NamedRule{let}{
+ \begin{array}{l}
+\NamedRule{ret}{\RedVal{\x}{\env}{1}{\loc}{\env'}}
+{ \reduce{\Conf{\Return\x}{\env}{\mem}}{1}{\Conf{\loc}{\EnvElem{\x}{1}{\loc}}{\mem}} }
+{ \env'=\EnvElem{\x}{1}{\loc}\\
+  1\rord 1
+}
+   \\[3ex]
+  \reduce{\Conf{\e}{\env',\EnvElem{\y}{1}{\loc}}{\mem}}{\rgr}{\vconf}
+  \end{array}
+}{ \reduce{\Conf{\Let{\y}{\Return{\x}}{\e}}{\env}{\mem}}{\rgr}{\vconf} }
+{}
+\end{math}
+\end{quote}
+\end{example}
+\eez
+
 %// ho usato la class table per ottenere il record di y
 %
 %se invece faccio
