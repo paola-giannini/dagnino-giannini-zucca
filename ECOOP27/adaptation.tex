@@ -167,6 +167,104 @@ Here this may happen, in addition to the typical case when a variable occurrence
 
 Finally, note that reduction is non-deterministic, since, when  a resource is needed, it can be consumed in different ways; hence, soundness of the type system is \emph{soundness-may}, meaning that \emph{there exists} a computation which does not get stuck. 
 
+\bez
+\begin{example}
+Consider the grade algebra of extended natural numbers, the following classes, where we omit the field types since they are not relevant for the semantics,
+\begin{lstlisting}
+class A {}
+class B { $\_$ f;}
+class C { $\_$ f; }
+\end{lstlisting}
+the environment $\env=\EnvElem{\x}{2}{\loc}$, and the memory 
+$\mem=\MemElem{\loc}{\Obj{\Ctt}{\ValGrade{\locPrime}{2}}},\MemElem{\locPrime}{\Obj{\Btt}{\ValGrade{\locSec}{2}}},\MemElem{\locSec}{\Obj{\Att}{}}$.
+
+Intuitively, in this environment and memory, $\loc$ can only be accessed through $\x$ with an availability of $2$, $\locPrime$ can only be accessed through $\FieldAccess{\x}{\ftt}$ with an availability of $4$, and $\locSec$ can only be accessed through $\FieldAccess{\FieldAccess{\x}{\ftt}}{\ftt}$ with an availability of $8$. Notably, $\x$ is the owner of the three references. 
+
+Set $\conf=\Conf{\Let{\y}{\FieldAccess{\x}{\f}}{\e}}{\env}{\mem}$. Here, a fraction of the ownership of $\locPrime$ is moved to $\y$, as shown below.
+\begin{quote}
+\begin{math}
+\NamedRule{let}{
+ \begin{array}{l}
+\NamedRule{field-access}
+{ }
+{ \reduce{\Conf{\FieldAccess{\x}{\ftt}}{\env}{\mem}}{2}{\Conf{\locPrime}{\env}{\mem'}}}
+{ \mem'=\MemElem{\loc}{\Obj{\Ctt}{\ValGrade{\locPrime}{1}}},\MemElem{\locPrime}{\Obj{\Btt}{\ValGrade{\locSec}{2}}},\MemElem{\locSec}{\Obj{\Att}{}}\\
+1\rsum 1\rord 2\\
+2\rord 2\rmul 1
+}
+   \\ 
+  \reduce{\Conf{\e}{\env,\EnvElem{\y}{2}{\locPrime}}{\mem'}}{\rgr}{\vconf}
+  \end{array}
+}{ \reduce{\Conf{\Let{\y}{\FieldAccess{\x}{\ftt}}{\e}}{\env}{\mem}}{\rgr}{\vconf} }
+{}
+\end{math}
+\end{quote}
+Now, $\locPrime$ can  be accessed through $\FieldAccess{\x}{\ftt}$ with an availability of $2$, and through $\y$ with an availability of $2$; $\locSec$ can  be accessed through $\FieldAccess{\FieldAccess{\x}{\ftt}}{\ftt}$ with an availability of $4$, and through $\FieldAccess{\y}{\ftt}$ with an availability of $4$. Note that the ownership of the whole reachable object graph from $\locPrime$ is moved. 
+\end{example}
+
+\begin{example}
+Consider now $\conf'=\Conf{\Let{\y}{\Return{\x}}{\e}}{\env}{\mem}$. \EZComm{ometterei il return negli esempi} Here, a fraction of the ownership of $\loc$ is moved to $\y$, as shown below. 
+\begin{quote}
+\begin{math}
+\NamedRule{let}{
+ \begin{array}{l}
+\NamedRule{ret}{\RedVal{\x}{\env}{1}{\loc}{\env'}}
+{ \reduce{\Conf{\Return\x}{\env}{\mem}}{1}{\Conf{\loc}{\EnvElem{\x}{1}{\loc}}{\mem}} }
+{ \env'=\EnvElem{\x}{1}{\loc}\\
+  1\rord 1
+}
+   \\[3ex]
+  \reduce{\Conf{\e}{\env',\EnvElem{\y}{1}{\loc}}{\mem}}{\rgr}{\vconf}
+  \end{array}
+}{ \reduce{\Conf{\Let{\y}{\Return{\x}}{\e}}{\env}{\mem}}{\rgr}{\vconf} }
+{}
+\end{math}
+\end{quote}
+Now, $\loc$ can  be accessed through $\x$ with an availability of $1$, and through $\y$ with an availability of $1$; $\locSec$ can  be accessed through $\FieldAccess{\x}{\ftt}$ with an availability of $2$, and through $\FieldAccess{\y}{\ftt}$ with an availability of $2$. The ownership of the whole reachable object graph from $\loc$ is moved. 
+\end{example}
+
+\begin{example}
+In the following variant, we take the grade algebra of modifiers, 
+%the following classes
+%\begin{lstlisting}
+%class A {}
+%class B { A f;} // grade of $\ftt$ not relevant since A has no fields
+%class C { B$^\readonly$ f; }
+%\end{lstlisting}
+the environment $\env=\EnvElem{\x}{\mut}{\loc},\EnvElem{\x_1}{\mut}{\locPrime}$, and the memory 
+$\mem=\MemElem{\loc}{\Obj{\Ctt}{\ValGrade{\locPrime}{\readonly}}},\MemElem{\locPrime}{\Obj{\Btt}{\ValGrade{\locSec}{\_}}},\MemElem{\locSec}{\Obj{\Att}{}}$. 
+Intuitively, in this environment and memory, $\loc$ can only be accessed through $\x$ in $\mut$ mode, meaning that its field can be updated. On the other hand, $\locPrime$ can be accessed as a field of $\loc$ in $\readonly$ mode, and through $\x_1$ in $\mut$ mode.\footnote{The usage grade of $\locSec$ as field of $\locPrime$ is not relevant since $\locSec$ is an instance of a class with no fields.} Hence, $\FieldUpdate{\x}{\f}{\_}$ and $\FieldUpdate{\x_1}{\ftt}{\_}$ are allowed, whereas $\FieldUpdate{\FieldAccess{\x}{\ftt}}{\ftt}{\_}$ is not.
+
+
+
+Set $\conf=\Conf{\Let{\y}{\FieldAccess{\x}{\f}}{\e}}{\env}{\mem}$. 
+\begin{quote}
+\begin{math}
+\NamedRule{let}{
+ \begin{array}{l}
+\NamedRule{field-access}
+{ }
+{ \reduce{\Conf{\FieldAccess{\x}{\ftt}}{\env}{\mem}}{\readonly}{\Conf{\locPrime}{\env}{\mem}}}
+{ \readonly\rsum \readonly\rord \readonly\\
+\readonly\rord \mut\rmul \readonly
+}
+   \\ 
+  \reduce{\Conf{\e}{\env,\EnvElem{\y}{\readonly}{\locPrime}}{\mem}}{\rgr}{\vconf}
+  \end{array}
+}{ \reduce{\Conf{\Let{\y}{\FieldAccess{\x}{\ftt}}{\e}}{\env}{\mem}}{\rgr}{\vconf} }
+{}
+\end{math}
+\end{quote}
+Now, $\locPrime$ can  be accessed through $\y$ as well in $\readonly$ mode. Hence, $\FieldUpdate{\x}{\f}{\_}$ and $\FieldUpdate{\x_1}{\ftt}{\_}$ are allowed, whereas $\FieldUpdate{\FieldAccess{\x}{\ftt}}{\ftt}{\_}$
+and $\FieldUpdate{\y}{\ftt}{\_}$ are not.
+
+\end{example}
+\eez
+
+%b) let y = x 
+%// qui ho x : C^mut{f:readonly}, y : C^mut{f:readonly}
+%// posso assegnare x.f e y.f, ma non x.f.f oppure y.f.f
+%// potrei anche avere x : C^mut{f:readonly}, y : C^readonly{f:readonly}
 
 \subsection{Resource-aware type system}\label{sect:typesystem}
  Grade decorations and contexts are defined in \cref{fig:ctx}.
@@ -365,6 +463,9 @@ Finally, rules \refToRule{t-ret} and \refToRule{t-let} are analogous to those in
 \label{fig:ctx-ref}
 \end{figure}
 
+\begin{example}
+\end{example}
+
 Typing rules for auxiliary structures are given in \cref{fig:typing-aux}.   They use contexts of references, defined in \cref{fig:ctx-ref}, which are analogous to contexts of variables, with the same operations. 
 \begin{figure}
 \begin{small}
@@ -513,71 +614,6 @@ $, respectively.
 These rules are analogous to those above, apart that there is an additional component, the memory. 
 %Analogously to the environment, for the memory as well we only need to consider a portion, notably only the \emph{observable} references. That is, those which are either denoted by a variable in the restricted environment, or, in the case of \refToRule{t-res}, in the (context needed to typecheck) the final value. Indeed, the remaining part of the memory is useless, and could be safely removed. \EZComm{spiegare meglio}
 
-
-\subsection{Examples} 
-\EZComm{appena iniziati}
-
-\bez
-\begin{example}
-Consider the grade algebra of extended natural numbers, the following classes.
-
-\begin{lstlisting}
-class A {}
-class B { A$^2$ f;}
-class C { B$^2$ f; }
-\end{lstlisting}
-the environment $\env=\EnvElem{\x}{2}{\loc}$, and the memory 
-$\mem=\MemElem{\loc}{\Obj{\Ctt}{\ValGrade{\locPrime}{2}}},\MemElem{\locPrime}{\Obj{\Btt}{\ValGrade{\locSec}{2}}},\MemElem{\locSec}{\Obj{\Att}{}}$.
-
-Intuitively, in this environment and memory $\loc$ can only be accessed through $\x$ with an availability of $2$, $\locPrime$ can only be accessed through $\FieldAccess{\x}{\ftt}$ with an availability of $4$, and $\locSec$ can only be accessed through $\FieldAccess{\FieldAccess{\x}{\ftt}}{\ftt}$ with an availability of $8$. Notably, $\x$ is the owner of the three references. 
-
-Set $\conf=\Conf{\Let{\y}{\FieldAccess{\x}{\f}}{\e}}{\env}{\mem}$. Here, a fraction of the ownership of $\locPrime$ is moved to $\y$, as shown below.
-\begin{quote}
-\begin{math}
-\NamedRule{let}{
- \begin{array}{l}
-\NamedRule{field-access}
-{ }
-{ \reduce{\Conf{\FieldAccess{\x}{\ftt}}{\env}{\mem}}{2}{\Conf{\locPrime}{\env}{\mem'}}}
-{ \mem'=\MemElem{\loc}{\Obj{\Ctt}{\ValGrade{\locPrime}{1}}},\MemElem{\locPrime}{\Obj{\Btt}{\ValGrade{\locSec}{2}}},\MemElem{\locSec}{\Obj{\Att}{}}\\
-1\rsum 1\rord 2\\
-2\rord 2\rmul 1
-}
-   \\ 
-  \reduce{\Conf{\e}{\env,\EnvElem{\y}{2}{\locPrime}}{\mem'}}{\rgr}{\vconf}
-  \end{array}
-}{ \reduce{\Conf{\Let{\y}{\FieldAccess{\x}{\ftt}}{\e}}{\env}{\mem}}{\rgr}{\vconf} }
-{}
-\end{math}
-\end{quote}
-Now, $\locPrime$ can  be accessed through $\FieldAccess{\x}{\ftt}$ with an availability of $2$, and through $\y$ with an availability of $2$; $\locSec$ can  be accessed through $\FieldAccess{\FieldAccess{\x}{\ftt}}{\ftt}$ with an availability of $4$, and through $\FieldAccess{\y}{\ftt}$ with an availability of $4$. Note that the ownership of the whole reachable object graph from $\locPrime$ is moved. 
-
-Consider now $\conf'=\Conf{\Let{\y}{\Return{\x}}{\e}}{\env}{\mem}$. Here, a fraction of the ownership of $\loc$ is moved to $\y$, as shown below. 
-\begin{quote}
-\begin{math}
-\NamedRule{let}{
- \begin{array}{l}
-\NamedRule{ret}{\RedVal{\x}{\env}{1}{\loc}{\env'}}
-{ \reduce{\Conf{\Return\x}{\env}{\mem}}{1}{\Conf{\loc}{\EnvElem{\x}{1}{\loc}}{\mem}} }
-{ \env'=\EnvElem{\x}{1}{\loc}\\
-  1\rord 1
-}
-   \\[3ex]
-  \reduce{\Conf{\e}{\env',\EnvElem{\y}{1}{\loc}}{\mem}}{\rgr}{\vconf}
-  \end{array}
-}{ \reduce{\Conf{\Let{\y}{\Return{\x}}{\e}}{\env}{\mem}}{\rgr}{\vconf} }
-{}
-\end{math}
-\end{quote}
-\end{example}
-\eez
-
-%// ho usato la class table per ottenere il record di y
-%
-%se invece faccio
-%
-%b) let y = x 
-%// qui ho x : C^1{f:2}, y : C^1{f:2} ora ho due accessi a i1 da x.f e due da y.f
 
 
 
