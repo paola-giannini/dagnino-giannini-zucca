@@ -21,8 +21,7 @@ Let
 \begin{itemize}
 \item $\e_1=\Let{\xU}{\New{\Btt}{\xZ}}{\e_2}\ \ \ \e_2=\Let{\xtt}{\New{\Ctt}{\xU}}{\e_3}\ \ \ \e_3=\Let{\ytt}{\FieldAccess{\xtt}{\ftt}}{\e}$
 \item $\Gamma_0=\CtxElem{\xZ}{\Att}\quad\Gamma_1=\Gamma_0,\CtxElem{\xU}{\Btt}\quad\Gamma_2=\Gamma_1,\CtxElem{\xtt}{\Ctt}\quad\Gamma_3=\Gamma_2,\CtxElem{\ytt}{\Btt}$
-\item $\gamma_0=\CtxElem{\xZ}{\UGrDec{8}{}}\quad\gamma_1=\CtxElem{\xZ}{\UGrDec{0}{}},\CtxElem{\xU}{\UGrDec{4}{\FieldUGrade{\ftt}{2}}}\quad\gamma_2=\CtxElem{\xZ}{\UGrDec{0}{}},\CtxElem{\xU}{\UGrDec{0}{\FieldUGrade{\ftt}{2}}},\CtxElem{\xtt}{\UGrDec{2}{\FieldUGrade{\ftt}{2}}}$\\
-$\gamma_3=\CtxElem{\xZ}{\UGrDec{0}{}},\CtxElem{\xU}{\UGrDec{0}{\FieldUGrade{\ftt}{2}}},\CtxElem{\xD}{\UGrDec{0}{\FieldUGrade{\ftt}{2}}}$
+\item $\gamma_0=\CtxElem{\xZ}{\UGrDec{8}{}}\quad\gamma'_0=\CtxElem{\xZ}{\UGrDec{8}{}}\quad\gamma_1=\gamma_0',\CtxElem{\xU}{\UGrDec{4}{\FieldUGrade{\ftt}{2}}}\quad\gamma'_1=\gamma_0',\CtxElem{\xU}{\UGrDec{0}{\FieldUGrade{\ftt}{2}}}$\\$\gamma_2=\gamma'_1,\CtxElem{\xtt}{\UGrDec{2}{\FieldUGrade{\ftt}{2}}}$
 \end{itemize}
 
 
@@ -34,21 +33,59 @@ $\gamma_3=\CtxElem{\xZ}{\UGrDec{0}{}},\CtxElem{\xU}{\UGrDec{0}{\FieldUGrade{\ftt
  \quad
 %% Typing e1
 {\prooftree	
-{ %% Typing x0
+{ %% Typing new B(x0)
  \prooftree	
  \TypingVExp{\Gamma_0}{\gamma_0}{\xZ}{\UGraded{\Att}{8}{}}\subt{\UGraded{\Att}{4\rmul 2}{}}
   \justifies
-\TypingExp{\Gamma_0}{\gamma_0}{\New{\Btt}{\xZ}}{\UGraded{\Btt}{4}{\FieldUGrade{\ftt}{2}}}{\CtxElem{\xZ}{\UGrDec{0}{}}}
-\endprooftree}
-  \justifies
-\TypingExp{\Gamma_0}{\gamma_0}{\Let{\xU}{\New{\Btt}{\xZ}}{\e_2}}{\T}{...}
-\endprooftree}
-
-
-  \justifies
-\TypingExpEmpty{\Let{\xZ}{\New{\Att}{}}{\e_1}}{\T}{...}
-   \using
+\TypingExp{\Gamma_0}{\gamma_0}{\New{\Btt}{\xZ}}{\UGraded{\Btt}{4}{\FieldUGrade{\ftt}{2}}}{\gamma'_0}
 \endprooftree
+}
+%%Typing e2
+{
+\prooftree	
+{ %% Typing new B(x0)
+ \prooftree	
+ \TypingVExp{\Gamma_1}{\gamma_1}{\xU}{\UGraded{\Btt}{4}{2}}\subt{\UGraded{\Btt}{2\rmul 2}{2}}
+  \justifies
+\TypingExp{\Gamma_1}{\gamma_1}{\New{\Ctt}{\xU}}{\UGraded{\Ctt}{2}{\FieldUGrade{\ftt}{2}}}{\gamma'_1}
+\endprooftree
+}\quad \der
+  \justifies
+  \TypingExp{\Gamma_1}{\gamma_1}{\Let{\xtt}{\New{\Ctt}{\xU}}{\e_3}}{\T}{\gamma}
+\endprooftree
+}
+  \justifies
+\TypingExp{\Gamma_0}{\gamma_0}{\Let{\xU}{\New{\Btt}{\xZ}}{\e_2}}{\T}{\gamma}
+
+\endprooftree
+}
+  \justifies
+\TypingExpEmpty{\Let{\xZ}{\New{\Att}{}}{\e_1}}{\T}{\gamma}
+   \using
+\endprooftree\\[10ex]
+
+\der::
+%%Typing e3
+{
+\prooftree	
+{ %% Typing x.f
+ \prooftree	
+ \sgr\rsum\sgr'\rord 2
+  \justifies
+\TypingExp{\Gamma_2}{\gamma_2}{\FieldAccess{\xtt}{\ftt}}{\UGraded{\Btt}{2\rmul\sgr}{\FieldUGrade{\ftt}{2}}}{\gamma'_1,\CtxElem{\xtt}{\UGrDec{2}{\FieldUGrade{\ftt}{\sgr'}}}}
+\endprooftree
+}\quad 
+{  %% Typing e
+\prooftree	
+\vdots
+  \justifies
+\TypingExp{\Gamma_3}{\gamma'_1,\CtxElem{\xtt}{\UGrDec{2}{\FieldUGrade{\ftt}{\sgr'}}},\CtxElem{\ytt}{\UGrDec{2}{\FieldUGrade{\ftt}{2}}}}{\e}{\T}{\gamma}
+\endprooftree
+}
+  \justifies
+  \TypingExp{\Gamma_2}{\gamma_2}{\Let{\ytt}{\FieldAccess{\xtt}{\ftt}}{\e}}{\T}{\gamma}
+\endprooftree
+}
 \end{array}
 \end{math}
 \end{small}
