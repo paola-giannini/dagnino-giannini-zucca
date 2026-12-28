@@ -19,8 +19,8 @@ let x0 = new A() in  //x0 : 8<>
 
 Let
 \begin{itemize}
-\item $\e_1=\Let{\xU}{\New{\Btt}{\xZ}}{\e_2}\ \ \ \e_2=\Let{\xtt}{\New{\Ctt}{\xU}}{\e_3}\ \ \ \e_3=\Let{\ytt}{\FieldAccess{\xtt}{\ftt}}{\e}$
-\item $\Gamma_0=\CtxElem{\xZ}{\Att}\quad\Gamma_1=\Gamma_0,\CtxElem{\xU}{\Btt}\quad\Gamma_2=\Gamma_1,\CtxElem{\xtt}{\Ctt}\quad\Gamma_3=\Gamma_2,\CtxElem{\ytt}{\Btt}$
+\item $\e_1=\Let{\xU}{\New{\Btt}{\xZ}}{\e_2}\ \ \ \e_2=\Let{\xtt}{\New{\Ctt}{\xU}}{\e}$ %\e_3=\Let{\ytt}{\FieldAccess{\xtt}{\ftt}}{\e}$
+\item $\Gamma_0=\CtxElem{\xZ}{\Att}\quad\Gamma_1=\Gamma_0,\CtxElem{\xU}{\Btt}\quad\Gamma_2=\Gamma_1,\CtxElem{\xtt}{\Ctt}$% \Gamma_3=\Gamma_2,\CtxElem{\ytt}{\Btt}$
 \item $\gamma_0=\CtxElem{\xZ}{\UGrDec{8}{}}\quad\gamma'_0=\CtxElem{\xZ}{\UGrDec{8}{}}\quad\gamma_1=\gamma_0',\CtxElem{\xU}{\UGrDec{4}{\FieldUGrade{\ftt}{2}}}\quad\gamma'_1=\gamma_0',\CtxElem{\xU}{\UGrDec{0}{\FieldUGrade{\ftt}{2}}}$\\$\gamma_2=\gamma'_1,\CtxElem{\xtt}{\UGrDec{2}{\FieldUGrade{\ftt}{2}}}$
 \end{itemize}
 
@@ -62,9 +62,17 @@ Let
   \justifies
 \TypingExpEmpty{\Let{\xZ}{\New{\Att}{}}{\e_1}}{\T}{\gamma}
    \using
-\endprooftree\\[10ex]
+\endprooftree
+\end{array}
+\end{math}
+\end{small}
 
-\der::
+\begin{enumerate}
+\item If $\e=\Let{\ytt}{\FieldAccess{\xtt}{\ftt}}{\e'}$, then $\der$ is
+
+\begin{small}
+\begin{math}
+\begin{array}{l}
 %%Typing e3
 {
 \prooftree	
@@ -79,16 +87,47 @@ Let
 \prooftree	
 \vdots
   \justifies
-\TypingExp{\Gamma_3}{\gamma'_1,\CtxElem{\xtt}{\UGrDec{2}{\FieldUGrade{\ftt}{\sgr'}}},\CtxElem{\ytt}{\UGrDec{2}{\FieldUGrade{\ftt}{2}}}}{\e}{\T}{\gamma}
+\TypingExp{\Gamma_2,\CtxElem{\ytt}{\Btt}}{\gamma'_1,\CtxElem{\xtt}{\UGrDec{2}{\FieldUGrade{\ftt}{\sgr'}}},\CtxElem{\ytt}{\UGrDec{2}{\FieldUGrade{\ftt}{2}}}}{\e'}{\T}{\gamma}
 \endprooftree
 }
   \justifies
-  \TypingExp{\Gamma_2}{\gamma_2}{\Let{\ytt}{\FieldAccess{\xtt}{\ftt}}{\e}}{\T}{\gamma}
+  \TypingExp{\Gamma_2}{\gamma_2}{\Let{\ytt}{\FieldAccess{\xtt}{\ftt}}{\e'}}{\T}{\gamma}
 \endprooftree
 }
 \end{array}
 \end{math}
 \end{small}
+\item If  $\e=\Let{\ytt}{\Return\xtt}{\e'}$, then $\der$ is
+
+\begin{small}
+\begin{math}
+\begin{array}{l}
+%%Typing e3
+{
+\prooftree	
+{ %% Typing x.f
+ \prooftree	
+ \TypingVExp{\Gamma_2}{\gamma'_1,\CtxElem{\xtt}{\UGrDec{\rgr}{\FieldUGrade{\ftt}{\sgr'}}}}{\xtt}{\UGraded{\Ctt}{\rgr}{2}}\  \ \rgr\rsum\rgr'\rord 2
+  \justifies
+\TypingExp{\Gamma_2}{\gamma_2}{\Return\xtt}{\UGraded{\Btt}{2\rmul\sgr}{\FieldUGrade{\ftt}{2}}}{\gamma'_1,\CtxElem{\xtt}{\UGrDec{\rgr'}{\FieldUGrade{\ftt}{2}}}}
+\endprooftree
+}\quad 
+{  %% Typing e
+\prooftree	
+\vdots
+  \justifies
+\TypingExp{\Gamma_2,\CtxElem{\ytt}{\Btt}}{\gamma'_1,\CtxElem{\xtt}{\UGrDec{\rgr'}{\FieldUGrade{\ftt}{2}}},\CtxElem{\ytt}{\UGrDec{2}{\FieldUGrade{\ftt}{2}}}}{\e'}{\T}{\gamma}
+\endprooftree
+}
+  \justifies
+  \TypingExp{\Gamma_2}{\gamma_2}{\Let{\ytt}{\Return\xtt}{\e'}}{\T}{\gamma}
+\endprooftree
+}
+\end{array}
+\end{math}
+\end{small}
+\end{enumerate}
+
 \end{example}
 
  
