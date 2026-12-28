@@ -1,0 +1,60 @@
+% !TEX root = main.tex
+
+\subsection{Examples} 
+\EZComm{appena iniziati}
+
+\begin{example}
+Consider the grade algebra of extended natural numbers and the following classes.
+
+\begin{lstlisting}
+class A {}
+class B { A$^2$ f;}
+class C { B$^2$ f; }
+
+let x0 = new A() in  //x0 : 8<>
+  let x1 = new B(x0) in // x1: 4<f:2>
+    let x = new C(x1) in  // x: 2<f:2> in
+      $\e$
+\end{lstlisting}
+
+Let
+\begin{itemize}
+\item $\e_1=\Let{\xU}{\New{\Btt}{\xZ}}{\e_2}\ \ \ \e_2=\Let{\xtt}{\New{\Ctt}{\xU}}{\e_3}\ \ \ \e_3=\Let{\ytt}{\FieldAccess{\xtt}{\ftt}}{\e}$
+\item $\Gamma_0=\CtxElem{\xZ}{\Att}\quad\Gamma_1=\Gamma_0,\CtxElem{\xU}{\Btt}\quad\Gamma_2=\Gamma_1,\CtxElem{\xtt}{\Ctt}\quad\Gamma_3=\Gamma_2,\CtxElem{\ytt}{\Btt}$
+\item $\gamma_0=\CtxElem{\xZ}{\UGrDec{8}{}}\quad\gamma_1=\CtxElem{\xZ}{\UGrDec{0}{}},\CtxElem{\xU}{\UGrDec{4}{\FieldUGrade{\ftt}{2}}}\quad\gamma_2=\CtxElem{\xZ}{\UGrDec{0}{}},\CtxElem{\xU}{\UGrDec{0}{\FieldUGrade{\ftt}{2}}},\CtxElem{\xtt}{\UGrDec{2}{\FieldUGrade{\ftt}{2}}}$\\
+$\gamma_3=\CtxElem{\xZ}{\UGrDec{0}{}},\CtxElem{\xU}{\UGrDec{0}{\FieldUGrade{\ftt}{2}}},\CtxElem{\xD}{\UGrDec{0}{\FieldUGrade{\ftt}{2}}}$
+\end{itemize}
+
+
+\begin{small}
+\begin{math}
+\begin{array}{l}
+\prooftree	
+ \TypingExpEmpty{\New{\Att}{}}{\UGraded{\Att}{8}{}}{\emptyEnv}
+ \quad
+%% Typing e1
+{\prooftree	
+{ %% Typing x0
+ \prooftree	
+ \TypingVExp{\Gamma_0}{\gamma_0}{\xZ}{\UGraded{\Att}{8}{}}\subt{\UGraded{\Att}{4\rmul 2}{}}
+  \justifies
+\TypingExp{\Gamma_0}{\gamma_0}{\New{\Btt}{\xZ}}{\UGraded{\Btt}{4}{\FieldUGrade{\ftt}{2}}}{\CtxElem{\xZ}{\UGrDec{0}{}}}
+\endprooftree}
+  \justifies
+\TypingExp{\Gamma_0}{\gamma_0}{\Let{\xU}{\New{\Btt}{\xZ}}{\e_2}}{\T}{...}
+\endprooftree}
+
+
+  \justifies
+\TypingExpEmpty{\Let{\xZ}{\New{\Att}{}}{\e_1}}{\T}{...}
+   \using
+\endprooftree
+\end{array}
+\end{math}
+\end{small}
+\end{example}
+
+ 
+
+
+

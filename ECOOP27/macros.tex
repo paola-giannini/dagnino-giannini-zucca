@@ -42,6 +42,7 @@
 \newcommand{\refItem}[2]{\cref{#1}(\ref{#1:#2})}
 \newcommand{\Space}{\hskip 1em}
 \newcommand{\BigSpace}{\hskip 2em}
+\newcommand{\rn}[1]{\scriptstyle{\textsc{(#1)}}}
 \newcommand{\NamedRule}[4]{\scriptstyle{\textsc{(#1)}}\
 \displaystyle                  %  #1 = nome regola
 \frac{#2}{#3}         %  #2 = premesse (modo math) %  #3 = conseguenza (modo math)
@@ -187,6 +188,7 @@
 \newcommand{\ctxmul}{\rmul}
 \newcommand{\ctxord}{\preceq}
 \newcommand{\CtxElem}[2]{#1:#2}
+\newcommand{\emptyEnv}{\emptyset}
 
 %type system
 \newcommand{\OK}[2]{#1\vdash#2}
@@ -194,6 +196,7 @@
 \newcommand{\TypingExp}[5]{#1;#2\vdash #3:#4\Rightarrow #5} 
 \newcommand{\xPre}{\grdec_\x}
 \newcommand{\xPost}{\grdec'_\x}
+\newcommand{\TypingExpEmpty}[3]{\vdash #1:#2\Rightarrow #3} 
 
 \newcommand{\TypingVal}[4]{#1;#2\vdash #3: #4} 
 \newcommand{\TypingEnv}[5]{#1;#2 \vdash#3 : #4;#5}
@@ -230,6 +233,18 @@
 \newcommand{\erase}[1]{\lceil#1\rceil} 
 \newcommand{\vconfE}{\tilde{\vconf}}
 \newcommand{\reduceE}[2]{#1\Rightarrow#2}
+
+
+%%Macros examples
+\newcommand{\Att}{\terminale{A}}
+\newcommand{\Btt}{\terminale{B}}
+\newcommand{\Ctt}{\terminale{C}}
+\newcommand{\ftt}{\terminale{f}}
+\newcommand{\xtt}{\terminale{x}}
+\newcommand{\ytt}{\terminale{y}}
+\newcommand{\xZ}{\terminale{x0}}
+\newcommand{\xU}{\terminale{x1}}
+\newcommand{\xD}{\terminale{x2}}
 
 
 
